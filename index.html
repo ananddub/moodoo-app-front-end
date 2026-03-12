@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Curv - Certificate of Payout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #333333;
+            width: 1123px; /* A4 Landscape Width in CSS pixels at 96 DPI */
+            height: 850px; /* A4 Landscape Height */
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #eaeaea; /* Guide for testing */
+        }
+
+        /* Top Corner Waves SVG positioning */
+        .wave-top {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 70%;
+            z-index: 1;
+        }
+
+        /* Bottom Corner Waves SVG positioning */
+        .wave-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1;
+        }
+
+        /* Tree Graphic Top Right */
+        .tree-graphic {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 450px;
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        /* Hexagon Background Graphics */
+        .hexagons-left {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            width: 100px;
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        .hexagons-right {
+            position: absolute;
+            bottom: 90px;
+            right: 80px;
+            width: 180px;
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        /* Main Content Container */
+        .content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 140px;
+        }
+
+        .logo-container {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .logo-icon {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #0b2e2a;
+        }
+
+        .title-main {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            font-weight: 800;
+            color: #0c4a30;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .title-sub {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: #0c4a30;
+            position: relative;
+            display: inline-block;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .title-sub::before,
+        .title-sub::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 140px;
+            height: 2px;
+            background-color: #0c4a30;
+        }
+
+        .title-sub::before { right: 100%; margin-right: 20px; }
+        .title-sub::after { left: 100%; margin-left: 20px; }
+
+        .trader-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 110px;
+            color: #c9933a; /* Gold */
+            margin-bottom: 25px;
+            line-height: 1;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0c4a30;
+            width: 800px;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .description {
+            font-size: 16px;
+            color: #555555;
+            text-align: center;
+            max-width: 800px;
+            line-height: 1.6;
+            margin-bottom: 45px;
+        }
+
+        .metrics-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            gap: 40px;
+            margin-bottom: 15px;
+        }
+
+        .payout-label {
+            font-size: 48px;
+            font-weight: 800;
+            color: #000000;
+        }
+
+        .payout-value {
+            font-size: 68px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            color: #000000;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        /* Bottom Row - Date, Seal, Account Size */
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 700px;
+            margin-top: 60px;
+        }
+
+        .footer-box {
+            text-align: center;
+            width: 250px;
+        }
+
+        .footer-value {
+            font-size: 22px;
+            font-weight: 500;
+            color: #000000;
+            margin-bottom: 8px;
+        }
+
+        .footer-line {
+            width: 100%;
+            height: 1.5px;
+            background-color: #555555;
+            margin-bottom: 8px;
+        }
+
+        .footer-label {
+            font-size: 18px;
+            font-weight: 700;
+            color: #555555;
+            text-transform: uppercase;
+        }
+
+        /* Wax Seal */
+        .seal {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background SVG Hexagons (Left) -->
+    <svg class="hexagons-left" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0 L100 28 L100 86 L50 115 L0 86 L0 28 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M150 58 L200 86 L200 144 L150 173 L100 144 L100 86 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M50 115 L100 144 L100 202 L50 231 L0 202 L0 144 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M150 173 L200 202 L200 260 L150 289 L100 260 L100 202 Z" stroke="#a0a0a0" stroke-width="2"/>
+    </svg>
+
+    <!-- Background SVG Hexagons (Right) -->
+    <svg class="hexagons-right" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 0 L100 28 L100 86 L50 115 L0 86 L0 28 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M150 58 L200 86 L200 144 L150 173 L100 144 L100 86 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M250 115 L300 144 L300 202 L250 231 L200 202 L200 144 Z" stroke="#a0a0a0" stroke-width="2"/>
+        <path d="M150 173 L200 202 L200 260 L150 289 L100 260 L100 202 Z" stroke="#a0a0a0" stroke-width="2"/>
+    </svg>
+
+    <!-- SVG Layer: Top Tree Graphic (Cracked branch style) -->
+    <svg class="tree-graphic" viewBox="0 0 450 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M480 0 L450 60 L400 65 L360 120 L300 140 L260 200 L180 230 L100 235 L50 270" stroke="#d5aa50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M400 65 L380 30" stroke="#d5aa50" stroke-width="3" />
+        <path d="M360 120 L340 180 L290 220 L270 290" stroke="#d5aa50" stroke-width="4" stroke-linejoin="round" />
+        <path d="M340 180 L370 200 L420 250" stroke="#d5aa50" stroke-width="3" stroke-linejoin="round" />
+        <path d="M260 200 L230 160 L160 150 L100 160" stroke="#d5aa50" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Branch Base fills -->
+        <path d="M480 0 L450 60 L460 110 L480 90 Z" fill="#d5aa50" opacity="0.8"/>
+        <path d="M480 180 L420 250 L480 280 Z" fill="#d5aa50" opacity="0.6"/>
+    </svg>
+
+    <!-- SVG Layer: Top Waves -->
+    <svg class="wave-top" viewBox="0 0 800 150" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0 0 L800 0 L800 60 C600 100 400 0 200 60 C100 90 50 80 0 60 Z" fill="#20874e" />
+        <path d="M0 0 L800 0 L800 80 C600 120 400 20 200 80 C100 110 50 100 0 80 Z" fill="#135234" />
+        <path d="M200 80 C400 20 600 120 800 80 V100 C600 150 400 40 200 100 C100 130 50 120 0 100 V80 Z" fill="#dcb15b" opacity="0.9"/>
+    </svg>
+
+    <!-- SVG Layer: Bottom Waves -->
+    <svg class="wave-bottom" viewBox="0 0 1123 300" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <!-- Golden outer glow wave -->
+        <path d="M0 300 L1123 300 L1123 110 C900 280 600 0 300 200 C150 280 50 260 0 200 Z" fill="#dcb15b" opacity="0.8"/>
+        <!-- Deep Green overlapping wave -->
+        <path d="M0 300 L1123 300 L1123 150 C900 300 600 50 300 230 C150 300 50 280 0 230 Z" fill="#135234" />
+        <!-- Bright Green top edge wave -->
+        <path d="M0 300 L1123 300 L1123 130 C900 280 600 30 300 210 C150 280 50 260 0 210 Z" fill="#20874e" />
+        <path d="M300 230 C600 50 900 300 1123 150 V130 C900 280 600 30 300 210 C150 280 50 260 0 210 V230 Z" fill="#dcb15b" />
+        <path d="M300 240 C600 80 900 330 1123 180 V100 C900 250 600 0 300 170 C150 250 50 230 0 170 V240 Z" fill="#e8eaeb" opacity="0.15" />
+    </svg>
+
+    <!-- Content -->
+    <div class="logo-container">
+        <img class="logo-icon" src="http://capitalcurv.com/logo.png" alt="Capital Curv Logo" />
+        <div class="logo-text">Capital Curv</div>
+    </div>
+
+    <div class="content">
+        <div class="title-main">CERTIFICATE</div>
+        <div class="title-sub">OF PAYOUTS</div>
+
+        <div class="trader-name">Badal Kumar</div>
+
+        <div class="description">
+            You have successfully completed the target and received a payout. By achieving the<br>
+            objective, you've proven to be hardworking, skilled, and disciplined. They have also<br>
+            completed our course modules, strengthening their trading expertise.
+        </div>
+
+        <div class="metrics-row">
+            <span class="payout-label">Payout Amount:</span>
+            <span class="payout-value">&#8377; 25000</span>
+        </div>
+
+        <div class="footer-row">
+            <!-- Date -->
+            <div class="footer-box">
+                <div class="footer-value">25-02-2026</div>
+                <div class="footer-line"></div>
+                <div class="footer-label">DATE</div>
+            </div>
+
+            <!-- Authentic Seal SVG -->
+            <div class="seal ">
+                            <img class="logo-icon" src="http://capitalcurv.com/logo.png" alt="Capital Curv Logo" />          
+            </div>
+
+            <!-- Account Size -->
+            <div class="footer-box">
+                <div class="footer-value">&#8377; 150000</div>
+                <div class="footer-line"></div>
+                <div class="footer-label">Account Size</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
