@@ -25,8 +25,8 @@ export function MoodChart({ data }: MoodChartProps) {
     const chartData = [...data].reverse().map(mood => ({
         ...mood,
         date: new Date(mood.created_at!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-        energy: mood.Y,
-        pleasantness: mood.X
+        energy: mood.y,
+        pleasantness: mood.x
     }));
 
     return (
