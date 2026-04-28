@@ -1,10 +1,9 @@
-const COLOR_UNPLEASANT_LOW_ENERGY = "#1E293B"; // Dark Slate (Bottom-Left in grid logic, depends on axes)
-const COL_LOW_P_LOW_E = "#1E293B"; // Dark Slate
-const COL_LOW_P_HIGH_E = "#581C87"; // Deep Purple
-const COL_HIGH_P_LOW_E = "#22D3EE"; // Cyan
-const COL_HIGH_P_HIGH_E = "#F59E0B"; // Amber
+const COL_LOW_P_LOW_E = "#314159"; // Unpleasant, Low Energy (Blue)
+const COL_LOW_P_HIGH_E = "#48243D"; // Unpleasant, High Energy (Purple)
+const COL_HIGH_P_LOW_E = "#94C6D2"; // Pleasant, Low Energy (Teal)
+const COL_HIGH_P_HIGH_E = "#F7A300"; // Pleasant, High Energy (Orange)
 
-export const PETAL_OPTIONS = [3, 3, 3, 5, 8];
+export const PETAL_OPTIONS = [3, 5, 9, 15, 21];
 
 // Helpers for mapping
 export const clamp = (val: number, min: number, max: number) => Math.min(Math.max(val, min), max);

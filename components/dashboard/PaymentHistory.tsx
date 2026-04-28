@@ -1,54 +1,60 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Download, Plus, ChevronRight } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
+import { subscriptionService } from "@/services/subscriptions";
+import { planService } from "@/services/plans";
+import { SubscriptionWithPlanResponse, SubscriptionResponse, PlanResponse } from "@/types/api";
 
-// Mock payment data until backend supports this
-const MOCK_PAYMENTS = [
-    {
-        id: 1,
-        date: "01/11/2025",
-        plan: "Pro Plan",
-        amount: "₹100",
-        billingDuration: "27/03/2025 - 26/11/25",
-        cardLast4: "0000",
-        cardDots: "●●●● ●●●● ●●●●",
-        isCurrent: false,
-    },
-    {
-        id: 2,
-        date: "30/09/2025",
-        plan: "Pro Plan",
-        amount: "₹100",
-        billingDuration: "27/09/2025 - 26/10/125",
-        cardLast4: "0000",
-        cardDots: "●●●● ●●●● ●●●●",
-        isCurrent: false,
-    },
-    {
-        id: 3,
-        date: "27/08/2025",
-        plan: "Pro Plan",
-        amount: "₹100",
-        billingDuration: "27/08/2025 - 26/09/25",
-        cardLast4: "0000",
-        cardDots: "●●●● ●●●● ●●●●",
-        isCurrent: false,
-    },
-];
-
-interface PaymentHistoryProps {
-    planName?: string;
-    planAmount?: string;
-    nextBillingDate?: string;
+function formatDate(dateStr?: string): string {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-export function PaymentHistory({
-    planName = "Pro Plan",
-    planAmount = "₹100",
-    nextBillingDate = "10th November 2025"
-}: PaymentHistoryProps) {
+function formatDateLong(dateStr?: string): string {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function formatAmount(amountPaise?: number): string {
+    if (!amountPaise) return '₹0';
+    return `₹${Math.round(amountPaise / 100)}`;
+}
+
+interface PaymentHistoryProps {
+    subscription?: SubscriptionWithPlanResponse | null;
+    isLoading?: boolean;
+}
+
+export function PaymentHistory({ subscription, isLoading: parentLoading }: PaymentHistoryProps) {
+    const [history, setHistory] = useState<SubscriptionResponse[]>([]);
+    const [plansMap, setPlansMap] = useState<Record<number, string>>({});
+    const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+
+    useEffect(() => {
+        Promise.all([
+            subscriptionService.getMySubscriptions(),
+            planService.getPlans(),
+        ])
+            .then(([subsRes, plansRes]) => {
+                if (subsRes.successfully && subsRes.data) {
+                    setHistory(subsRes.data);
+                }
+                if (plansRes.successfully && plansRes.data) {
+                    const map: Record<number, string> = {};
+                    plansRes.data.forEach((p: PlanResponse) => {
+                        if (p.id && p.name) map[p.id] = p.name;
+                    });
+                    setPlansMap(map);
+                }
+            })
+            .catch(() => {})
+            .finally(() => setIsLoadingHistory(false));
+    }, []);
+
+    const isLoading = parentLoading || isLoadingHistory;
+
     return (
         <div className="w-full">
             <Accordion type="single" collapsible>
@@ -65,45 +71,59 @@ export function PaymentHistory({
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-[10px] text-white/40 uppercase tracking-wider font-semibold">Your Monthly Payment</span>
                             </div>
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-white font-bold text-base">{planName}</span>
-                                    <span className="bg-red-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Current</span>
+                            {isLoading ? (
+                                <div className="flex justify-center py-2">
+                                    <Loader2 className="w-4 h-4 animate-spin text-white/30" />
                                 </div>
-                                <span className="text-white font-bold text-lg">{planAmount}</span>
-                            </div>
-                            <p className="text-[10px] text-white/30 mt-1">Your next billing date is <span className="text-[#E3C804]">{nextBillingDate}</span></p>
+                            ) : subscription ? (
+                                <>
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-white font-bold text-base">{subscription.plan_name ?? 'Plan'}</span>
+                                            <span className="bg-red-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Current</span>
+                                        </div>
+                                        <span className="text-white font-bold text-lg">{formatAmount(subscription.amount_paise)}</span>
+                                    </div>
+                                    <p className="text-[10px] text-white/30 mt-1">
+                                        Your next billing date is <span className="text-[#E3C804]">{formatDateLong(subscription.expire_date)}</span>
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-sm text-white/40">No active subscription</p>
+                            )}
                         </div>
 
                         {/* Past Payments */}
-                        <div className="space-y-3">
-                            {MOCK_PAYMENTS.map((payment) => (
-                                <div key={payment.id} className="border-t border-[#2A4A5A]/20 pt-3">
-                                    <div className="text-[10px] text-white/30 mb-2">{payment.date}</div>
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="text-white font-semibold text-sm">{payment.plan}</span>
-                                        <span className="text-white font-semibold text-sm">{payment.amount}</span>
-                                    </div>
-                                    <p className="text-[9px] text-[#E3C804]/70 mb-1">
-                                        Billing Duration: {payment.billingDuration}
-                                    </p>
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="flex items-center gap-1">
-                                            <div className="flex gap-0.5">
-                                                {[...Array(4)].map((_, i) => (
-                                                    <div key={i} className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                                                ))}
-                                            </div>
-                                            <span className="text-[10px] text-white/30 ml-1">{payment.cardDots} {payment.cardLast4}</span>
+                        {isLoadingHistory ? (
+                            <div className="flex justify-center py-4">
+                                <Loader2 className="w-4 h-4 animate-spin text-white/30" />
+                            </div>
+                        ) : history.length === 0 ? (
+                            <p className="text-xs text-white/30 text-center py-2">No payment history yet.</p>
+                        ) : (
+                            <div className="space-y-3">
+                                {history.map((sub) => (
+                                    <div key={sub.id} className="border-t border-[#2A4A5A]/20 pt-3">
+                                        <div className="text-[10px] text-white/30 mb-2">{formatDate(sub.created_at)}</div>
+                                        <div className="flex items-center justify-between mb-1">
+                                            <span className="text-white font-semibold text-sm">
+                                                {sub.plan_id && plansMap[sub.plan_id] ? plansMap[sub.plan_id] : `Plan #${sub.plan_id}`}
+                                            </span>
+                                            <span className="text-white font-semibold text-sm">
+                                                {sub.amount ? `₹${Math.round(sub.amount / 100)}` : '—'}
+                                            </span>
                                         </div>
+                                        <p className="text-[9px] text-[#E3C804]/70 mb-2">
+                                            Billing Duration: {formatDate(sub.start_date)} - {formatDate(sub.expire_date)}
+                                        </p>
+                                        <button className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors">
+                                            <Download className="w-3 h-3" />
+                                            Download Invoice
+                                        </button>
                                     </div>
-                                    <button className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors">
-                                        <Download className="w-3 h-3" />
-                                        Download Invoice
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
 
                     </AccordionContent>
                 </AccordionItem>

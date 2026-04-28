@@ -55,6 +55,16 @@ function OtpContent() {
         }
     };
 
+    const handlePaste = (e: React.ClipboardEvent) => {
+        e.preventDefault();
+        const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+        if (!pasted) return;
+        const newOtp = [...otp];
+        pasted.split("").forEach((char, i) => { newOtp[i] = char; });
+        setOtp(newOtp);
+        inputRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
+    };
+
     const [isResending, setIsResending] = useState(false);
 
     const handleResend = async () => {
@@ -160,10 +170,12 @@ function OtpContent() {
                                 key={index}
                                 ref={(el) => { inputRefs.current[index] = el }}
                                 type="text"
+                                inputMode="numeric"
                                 maxLength={1}
                                 value={data}
                                 onChange={(e) => handleChange(e.target, index)}
                                 onKeyDown={(e) => handleKeyDown(e, index)}
+                                onPaste={handlePaste}
                                 className={cn(
                                     "w-full aspect-[4/5] text-center text-xl font-black rounded-2xl bg-[#1D1E22] transition-all",
                                     "border border-white/5 focus:border-[#E3C804]/30 focus:bg-[#25262B] text-white outline-none",

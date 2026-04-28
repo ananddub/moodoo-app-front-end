@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { authService } from "@/services/auth";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/ui/logo";
 
 function SignupForm() {
     const router = useRouter();
@@ -17,6 +18,7 @@ function SignupForm() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isAdminFlow, setIsAdminFlow] = useState(true);
+    const [isEmailHovered, setIsEmailHovered] = useState(false);
 
     useEffect(() => {
         const mode = searchParams.get("mode");
@@ -47,8 +49,13 @@ function SignupForm() {
             });
             router.push(`/otp?email=${encodeURIComponent(email)}&mode=signup&flow=${isAdminFlow ? 'admin' : 'standard'}`);
         } catch (error: any) {
+            const message = error?.response?.data?.message || "";
+            if (message.toLowerCase().includes("otp sent")) {
+                router.push(`/otp?email=${encodeURIComponent(email)}&mode=signup&flow=${isAdminFlow ? 'admin' : 'standard'}`);
+                return;
+            }
             console.error("Signup failed", error);
-            setError(error?.response?.data?.message || "Signup failed. Please try again.");
+            setError(message || "Signup failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -57,26 +64,30 @@ function SignupForm() {
     return (
         <div className="flex flex-col min-h-screen bg-[#121214]">
             {/* Logo Center Hero */}
-            <div className="flex flex-col items-center justify-center py-16">
-                <h2 className="text-5xl font-black tracking-tighter text-white select-none mb-4">
-                    moo.doo
-                </h2>
+            <div className="flex flex-col items-center justify-center py-12">
+                <Logo size="xl" className="mb-4" />
                 <h3 className="text-2xl font-black text-white tracking-tight">
-                    Signup as {isAdminFlow ? "an Admin" : "a standard user"}
+                    {isAdminFlow ? "Signup as an Admin" : "Signup as a Standard User"}
                 </h3>
             </div>
 
             <div className="flex-1 max-w-sm mx-auto w-full px-6 flex flex-col">
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="space-y-2">
+                    <div className={cn("space-y-2 transition-all duration-300", isEmailHovered && isAdminFlow && "mb-24")}>
                         <label htmlFor="email" className="block text-sm font-bold text-white/50 pl-1 uppercase tracking-wide text-[10px]">
                             Email Address
                         </label>
                         <div className="relative group">
-                            <Mail className={cn(
-                                "absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors",
-                                error ? "text-[#EB4335]" : "text-white/20 group-focus-within:text-[#E3C804]"
-                            )} />
+                            <div 
+                                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-1 -ml-1 cursor-pointer"
+                                onMouseEnter={() => setIsEmailHovered(true)}
+                                onMouseLeave={() => setIsEmailHovered(false)}
+                            >
+                                <Mail className={cn(
+                                    "w-5 h-5 transition-colors",
+                                    error ? "text-[#EB4335]" : "text-white/20 group-focus-within:text-[#E3C804]"
+                                )} />
+                            </div>
                             <Input
                                 id="email"
                                 type="email"
@@ -93,14 +104,28 @@ function SignupForm() {
                                     error && "border-[#EB4335]/50 bg-[#EB4335]/5"
                                 )}
                             />
+                            {isEmailHovered && isAdminFlow && (
+                                <div className="absolute top-full left-0 mt-3 w-full z-50 animate-in fade-in slide-in-from-top-2 duration-300">
+                                    <div 
+                                        className="absolute bg-[#1D1E22] border-t border-l border-white/5" 
+                                        style={{ 
+                                            width: '14px', 
+                                            height: '14px', 
+                                            top: '-7px', 
+                                            left: '32px', 
+                                            transform: 'rotate(45deg)',
+                                            borderRadius: '2px',
+                                            zIndex: 0
+                                        }}
+                                    />
+                                    <div className="relative z-10 bg-[#1D1E22] border border-white/5 rounded-2xl p-5 shadow-xl">
+                                        <p className="text-xs text-white/50 leading-relaxed font-semibold">
+                                            Using your work email will make it easier for your to connect with your coworkers.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                        {email && !error && isAdminFlow && (
-                            <div className="bg-[#1D1E22] border border-white/5 rounded-2xl p-5 mt-3 animate-in fade-in slide-in-from-top-2 duration-300">
-                                <p className="text-xs text-white/50 leading-relaxed font-semibold">
-                                    Using your work email will make it easier for your to connect with your coworkers.
-                                </p>
-                            </div>
-                        )}
                     </div>
 
                     {error && (
@@ -133,7 +158,7 @@ function SignupForm() {
                         <div className="w-full border-t border-white/5"></div>
                     </div>
                     <div className="relative flex justify-center text-[10px] uppercase">
-                        <span className="px-4 bg-[#121214] text-white/20 tracking-[0.3em] font-black">OR</span>
+                        <span className="px-4 bg-[#121214] text-white/20 tracking-[0.8em] font-black">OR</span>
                     </div>
                 </div>
 
@@ -154,7 +179,7 @@ function SignupForm() {
                         }}
                         className="flex-1 py-8 rounded-2xl font-black bg-[#1D1E22] text-white border border-white/5 hover:bg-[#2A2B2E] text-[11px] px-2 active:scale-95 transition-transform leading-tight"
                     >
-                        Signup as {isAdminFlow ? "Standard User" : "an Admin"}
+                        {isAdminFlow ? "Signup as a Standard User" : "Signup as an Admin"}
                     </Button>
                 </div>
             </div>

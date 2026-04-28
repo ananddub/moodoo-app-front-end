@@ -85,7 +85,11 @@ export default function ProfilePage() {
                 {/* User Info */}
                 <div className="mt-20 px-6 text-center mb-8">
                     <h1 className="text-2xl font-bold text-white mb-1">{user?.preferred_name || user?.name || "User"}</h1>
-                    <p className="text-white/40 text-sm">Joined October 2025</p>
+                    {user?.created_at && (
+                        <p className="text-white/40 text-sm">
+                            Joined {new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                        </p>
+                    )}
                 </div>
 
                 {/* Stats Grid */}

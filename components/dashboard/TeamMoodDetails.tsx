@@ -34,7 +34,7 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
         <div className="w-full bg-transparent overflow-hidden mb-4">
             <Accordion type="single" collapsible defaultValue="">
                 <AccordionItem value="item-1" className="border-none">
-                    <AccordionTrigger className="px-6 py-4 hover:no-underline group bg-[#131D26] rounded-2xl border border-[#2A4A5A]/40 data-[state=open]:rounded-b-none transition-all">
+                    <AccordionTrigger className="px-6 py-4 hover:no-underline group bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-sm data-[state=open]:rounded-b-none transition-all">
                         <div className="flex items-center justify-between w-full pr-2">
                             <div className="flex items-center gap-3">
                                 <span className="font-bold text-sm uppercase tracking-widest text-white/90">Team Mood</span>
@@ -48,15 +48,15 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
                             </div>
                         </div>
                     </AccordionTrigger>
-                    <AccordionContent className="px-5 pb-6 pt-6 bg-[#0D1820] rounded-b-2xl border-x border-b border-[#2A4A5A]/40">
+                    <AccordionContent className="px-5 pb-6 pt-6 bg-white/5 backdrop-blur-md rounded-b-2xl border-x border-b border-white/20">
                         <div className="space-y-4">
 
                             {/* Time Filter */}
                             <div className="mb-2">
-                                <select className="bg-[#141E28] border border-[#2A4A5A]/60 rounded-xl px-4 py-2.5 text-sm text-white/70 font-medium w-full focus:outline-none focus:border-[#5A8A9A]">
-                                    <option>Last 7 Days</option>
-                                    <option>Last 30 Days</option>
-                                    <option>All Time</option>
+                                <select className="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white/90 font-medium w-full focus:outline-none focus:border-white/40">
+                                    <option className="text-black">Last 7 Days</option>
+                                    <option className="text-black">Last 30 Days</option>
+                                    <option className="text-black">All Time</option>
                                 </select>
                             </div>
 
@@ -76,7 +76,7 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
                                 <>
 
                                     {/* 1. Today's Vibe Card */}
-                                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E3C804]/15 to-[#141E28] border border-[#E3C804]/20 p-6">
+                                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E3C804]/20 to-white/10 border border-white/20 shadow-sm p-6">
                                         <div className="absolute top-2 right-2">
                                             <div className="p-2 rounded-full bg-black/20 hover:bg-black/40 cursor-pointer transition-colors">
                                                 <Share className="w-4 h-4 text-white/70" />
@@ -95,7 +95,7 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
                                     </div>
 
                                     {/* 2. Team Participation */}
-                                    <div className="bg-[#141E28] rounded-2xl p-5 border border-[#2A4A5A]/40">
+                                    <div className="bg-white/10 rounded-2xl p-5 border border-white/20 shadow-sm">
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-[10px] text-white/50 uppercase tracking-widest font-bold">Team Participation</span>
                                             <div className="px-2 py-0.5 rounded-full bg-[#10B981]/10 border border-[#10B981]/20 flex items-center gap-1">
@@ -135,7 +135,7 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
                                     </div>
 
                                     {/* 3. Vote Pattern (Scatter) */}
-                                    <div className="bg-[#141E28] rounded-2xl p-5 border border-[#2A4A5A]/40">
+                                    <div className="bg-white/10 rounded-2xl p-5 border border-white/20 shadow-sm">
                                         <div className="flex items-center gap-2 mb-4">
                                             <div className="w-1 h-3 bg-[#E3C804] rounded-full" />
                                             <span className="text-[10px] text-white/50 uppercase tracking-widest font-bold">Vote Pattern</span>
@@ -153,9 +153,9 @@ export function TeamMoodDetails({ data, totalMembers }: TeamMoodDetailsProps) {
                                                             if (active && payload && payload.length) {
                                                                 const data = payload[0].payload;
                                                                 return (
-                                                                    <div className="bg-black/90 border border-white/10 p-2 rounded-lg text-xs">
-                                                                        <p className="font-bold text-white">{data.name}</p>
-                                                                        <p className="text-white/70">{data.mood}</p>
+                                                                    <div className="bg-white/90 backdrop-blur-md border border-white/20 p-2 rounded-lg text-xs shadow-md">
+                                                                        <p className="font-bold text-gray-800">{data.name}</p>
+                                                                        <p className="text-gray-600">{data.mood}</p>
                                                                     </div>
                                                                 );
                                                             }

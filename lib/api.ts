@@ -28,7 +28,10 @@ api.interceptors.response.use(
     async (error: AxiosError) => {
         const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        // Do not attempt token refresh for auth endpoints
+        const isAuthEndpoint = originalRequest.url?.includes('/auth/');
+
+        if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
             originalRequest._retry = true;
             const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null;
 

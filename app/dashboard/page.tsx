@@ -4,17 +4,19 @@ import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { moodService } from "@/services/mood";
-import { MoodAnalysis, MoodResponse } from "@/types/api";
+import { subscriptionService } from "@/services/subscriptions";
+import { MoodAnalysis, MoodResponse, SubscriptionWithPlanResponse } from "@/types/api";
 import { useRouter } from "next/navigation";
 import { MoodFlower } from "@/components/MoodFlower";
-import { PostCheckInActions } from "@/components/mood/PostCheckInActions";
 import { MoodTagSelection } from "@/components/mood/MoodTagSelection";
+import { PositiveActionCard } from "@/components/mood/PositiveActionCard";
+import { NegativeActionCard } from "@/components/mood/NegativeActionCard";
+import { ShareResourceModal } from "@/components/dashboard/PostCheckIn/ShareResourceModal";
 import { Button } from "@/components/ui/button";
 import { TeamMoodDetails } from "@/components/dashboard/TeamMoodDetails";
 import { MyMoodDetails } from "@/components/dashboard/MyMoodDetails";
 import { PaymentHistory } from "@/components/dashboard/PaymentHistory";
 import { UserManagement } from "@/components/dashboard/UserManagement";
-import { ShareResourceModal } from "@/components/dashboard/PostCheckIn/ShareResourceModal";
 import { FindInspirationModal } from "@/components/dashboard/PostCheckIn/FindInspirationModal";
 import { getMoodColor } from "@/lib/mood-constants";
 import { NavigationMenu } from "@/components/dashboard/NavigationMenu";
@@ -39,6 +41,8 @@ export default function DashboardPage() {
     // Data State
     const [moodAnalysis, setMoodAnalysis] = useState<MoodAnalysis | null>(null);
     const [myMoodHistory, setMyMoodHistory] = useState<MoodResponse[]>([]);
+    const [currentSubscription, setCurrentSubscription] = useState<SubscriptionWithPlanResponse | null>(null);
+    const [isSubscriptionLoading, setIsSubscriptionLoading] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Modals
@@ -48,7 +52,7 @@ export default function DashboardPage() {
     const loadData = useCallback(() => {
         if (!currentWorkspace?.id) return;
 
-        // Load Team Analysis (Admin Only - backend requires can_view_analysis)
+        // Load Team Analysis + Subscription (Admin Only)
         if (isAdmin) {
             moodService.getWeeklyAnalysis(currentWorkspace.id)
                 .then(res => {
@@ -57,6 +61,19 @@ export default function DashboardPage() {
                     }
                 })
                 .catch(err => console.error("Failed to load team mood", err));
+
+            setIsSubscriptionLoading(true);
+            subscriptionService.getWorkspaceSubscription(currentWorkspace.id)
+                .then(async res => {
+                    if (res.successfully && res.data?.id) {
+                        const detailsRes = await subscriptionService.getSubscriptionWithPlan(res.data.id);
+                        if (detailsRes.successfully && detailsRes.data) {
+                            setCurrentSubscription(detailsRes.data);
+                        }
+                    }
+                })
+                .catch(() => { }) // No subscription yet — that's fine
+                .finally(() => setIsSubscriptionLoading(false));
         }
 
         // Load My Mood History (All Users)
@@ -103,8 +120,11 @@ export default function DashboardPage() {
             setCheckInStep("actions");
             // Refresh data in background
             loadData();
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to submit mood", error);
+            if (error.response) {
+                console.error("Error response data:", error.response.data);
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -122,15 +142,26 @@ export default function DashboardPage() {
 
     return (
         <div
-            className="flex flex-col min-h-screen text-white overflow-hidden font-sans transition-colors duration-700 ease-in-out"
+            className="flex flex-col min-h-screen text-white overflow-hidden font-sans transition-colors duration-200 ease-linear"
             style={{
-                background: `radial-gradient(circle at 50% 20%, ${moodColor}15, #111A22 70%)`
+                backgroundColor: (checkInStep === "input" || checkInStep === "actions") ? getMoodColor(currentMood.x, currentMood.y) : `#797262`
             }}
         >
             <NavigationMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+            <ShareResourceModal
+                isOpen={isShareModalOpen}
+                onClose={() => setIsShareModalOpen(false)}
+                moodName={latestMood?.mood_name || "Current Mood"}
+                workspaceId={currentWorkspace?.id}
+            />
 
             {/* Header */}
-            <header className="flex items-center justify-between p-6 w-full sticky top-0 z-50 bg-[#111A22]/80 backdrop-blur-md">
+            <header 
+                className="flex items-center justify-between p-6 w-full sticky top-0 z-50 backdrop-blur-md transition-colors duration-200 ease-linear"
+                style={{
+                    backgroundColor: (checkInStep === "input" || checkInStep === "actions") ? `${getMoodColor(currentMood.x, currentMood.y)}CC` : `#797262CC`
+                }}
+            >
                 <Link href="/" className="select-none">
                     <h1 className="text-xl font-black tracking-tighter text-white">
                         moo·doo
@@ -151,52 +182,27 @@ export default function DashboardPage() {
 
             <main className="flex-1 flex flex-col p-6 max-w-lg mx-auto w-full">
 
-                {/* Admin Welcome Section */}
-                {isAdmin && checkInStep === "input" && (
-                    <div className="mb-8 animate-in fade-in duration-300">
-                        {/* Greeting */}
-                        <div className="mb-1">
-                            <p className="text-[11px] text-white/40 font-medium">Welcome Back, Admin</p>
-                            <p className="text-sm text-white font-semibold">
-                                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-                            </p>
-                        </div>
-
-                        {/* Joined Since Badge */}
-                        <div className="my-4">
-                            <div className="inline-block px-6 py-2.5 rounded-full text-white text-xs font-bold"
-                                style={{ background: 'linear-gradient(135deg, #F04438 0%, #E3C804 50%, #4CAF50 100%)' }}>
-                                Joined since August 2025
-                            </div>
-                        </div>
-                    </div>
-                )}
-
                 {/* User Check-in Flow - Available to Everyone */}
                 <div className="relative flex-1 flex flex-col min-h-[500px] mb-10">
 
-                    {/* Step 1: Input Grid + Inline Tag Selection */}
-                    {checkInStep === "input" && (
-                        <div className="flex-1 flex flex-col items-center justify-center animate-in fade-in duration-300">
-                            {/* Axis Labels */}
-                            <div className="absolute top-0 left-0 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5A8A9A]">
-                                Pleasantness <span className="text-xs">→</span>
-                            </div>
-                            <div className="absolute right-[-40px] top-1/2 -translate-y-1/2 rotate-90 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5A8A9A]">
-                                Energy <span className="text-xs">→</span>
-                            </div>
+                    {/* Shared Grid & Action Area */}
+                    {(checkInStep === "input" || checkInStep === "actions") && (
+                        <div className="flex-1 flex flex-col w-full">
 
-                            {/* Interaction Grid */}
-                            <div className="relative w-full aspect-square border border-[#2A4A5A]/60 rounded-3xl flex items-center justify-center p-8 mb-8">
-                                <div className="absolute inset-4 opacity-[0.08] pointer-events-none"
+                            {/* Interaction Area (flex-1 so it takes remaining space above the card) */}
+                            <div className="relative flex-1 w-full flex items-center justify-center mb-6 mt-4">
+                                {/* Dotted background */}
+                                <div className="absolute inset-0 opacity-20 pointer-events-none"
                                     style={{
-                                        backgroundImage: `radial-gradient(circle, #5A8A9A 1px, transparent 1px)`,
-                                        backgroundSize: '18px 18px'
+                                        backgroundImage: `radial-gradient(circle, #ffffff 1.5px, transparent 1.5px)`,
+                                        backgroundSize: '24px 24px',
+                                        backgroundPosition: 'center'
                                     }}
                                 />
-                                {/* Sliders Indicators - Interactive */}
+
+                                {/* Pleasantness Axis (Top) */}
                                 <div
-                                    className="absolute top-0 left-10 right-10 flex justify-center items-center h-10 cursor-pointer"
+                                    className="absolute top-0 left-0 right-0 h-10 -mt-5 flex items-center cursor-pointer z-20"
                                     onMouseDown={(e) => {
                                         const rect = e.currentTarget.getBoundingClientRect();
                                         const handleMove = (moveEvent: MouseEvent) => {
@@ -218,19 +224,30 @@ export default function DashboardPage() {
                                         setCurrentMood(prev => ({ ...prev, x: x * 10 }));
                                     }}
                                 >
-                                    <div className="w-full h-[1px] bg-[#2A4A5A]/40 relative">
+                                    <div className="absolute top-0 left-0 text-[12px] font-bold text-white tracking-widest whitespace-nowrap -mt-6">
+                                        Pleasantness &rarr;
+                                    </div>
+                                    <div className="w-full h-[1px] bg-white relative">
                                         <div
-                                            className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.4)] border-2 border-white/30"
-                                            style={{ left: `${currentMood.x * 10}%` }}
+                                            className="absolute bg-white rounded-[8px] shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
+                                            style={{ 
+                                                width: '20px', 
+                                                height: '8px', 
+                                                left: `${currentMood.x * 10}%`, 
+                                                top: '50%',
+                                                marginTop: '-4px',
+                                                marginLeft: '-10px'
+                                            }}
                                         />
                                     </div>
                                 </div>
+
+                                {/* Energy Axis (Right) */}
                                 <div
-                                    className="absolute right-0 top-10 bottom-10 flex justify-center items-center w-10 cursor-pointer"
+                                    className="absolute right-0 top-0 bottom-0 w-10 -mr-5 flex justify-center cursor-pointer z-20"
                                     onMouseDown={(e) => {
                                         const rect = e.currentTarget.getBoundingClientRect();
                                         const handleMove = (moveEvent: MouseEvent) => {
-                                            // Y=10 is Top, Y=0 is Bottom
                                             const y = 1 - Math.max(0, Math.min(1, (moveEvent.clientY - rect.top) / rect.height));
                                             setCurrentMood(prev => ({ ...prev, y: y * 10 }));
                                         };
@@ -249,30 +266,52 @@ export default function DashboardPage() {
                                         setCurrentMood(prev => ({ ...prev, y: y * 10 }));
                                     }}
                                 >
-                                    <div className="h-full w-[1px] bg-[#2A4A5A]/40 relative">
+                                    <div className="h-full w-[1px] bg-white relative">
+                                        <div className="absolute bottom-0 right-0 text-[12px] font-bold text-white -rotate-90 origin-bottom-right whitespace-nowrap tracking-widest -mr-6">
+                                            &uarr; Energy
+                                        </div>
                                         <div
-                                            className="absolute left-1/2 -translate-x-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.4)] border-2 border-white/30"
-                                            style={{ top: `${100 - (currentMood.y * 10)}%` }}
+                                            className="absolute bg-white rounded-[8px] shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
+                                            style={{ 
+                                                width: '8px', 
+                                                height: '20px', 
+                                                top: `${100 - (currentMood.y * 10)}%`, 
+                                                left: '50%',
+                                                marginTop: '-10px',
+                                                marginLeft: '-4px'
+                                            }}
                                         />
                                     </div>
                                 </div>
 
+
+
                                 {/* Central Mood Graphic */}
-                                <div className="relative z-10 w-full h-full flex items-center justify-center">
+                                <div className="relative z-10 w-full h-full flex items-center justify-center p-8">
                                     <MoodFlower value={currentMood} onMoodChange={setCurrentMood} />
                                 </div>
                             </div>
 
-                            {/* Possible Feelings - Inline Tag Selection */}
-                            <div className="w-full space-y-5">
-                                <h3 className="text-lg font-bold text-white">Possible Feelings</h3>
-                                <MoodTagSelection
-                                    x={currentMood.x}
-                                    y={currentMood.y}
-                                    onContinue={handleSubmitCheckIn}
-                                    isEmbedded={true}
-                                />
-                            </div>
+                            {/* Bottom Card Area */}
+                            {checkInStep === "input" ? (
+                                <div className="w-full bg-white/10 backdrop-blur-xl border border-white/20 p-5 rounded-3xl shadow-lg z-30 relative animate-in fade-in slide-in-from-bottom-4 duration-300">
+                                    <h3 className="text-white font-bold mb-4">Possible Feelings</h3>
+                                    <MoodTagSelection 
+                                        x={currentMood.x} 
+                                        y={currentMood.y} 
+                                        onContinue={handleSubmitCheckIn} 
+                                        isEmbedded={true} 
+                                    />
+                                </div>
+                            ) : (
+                                <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+                                    {currentMood.y >= 5 ? (
+                                        <PositiveActionCard onShareClick={() => setIsShareModalOpen(true)} />
+                                    ) : (
+                                        <NegativeActionCard onInspirationClick={() => setIsInspirationModalOpen(true)} />
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -285,18 +324,6 @@ export default function DashboardPage() {
                             onContinue={handleSubmitCheckIn}
                         />
                     )}
-
-                    {/* Step 3: Post Check-in Actions */}
-                    {checkInStep === "actions" && (
-                        <div className="flex-1 w-full h-full">
-                            <PostCheckInActions
-                                X={currentMood.x}
-                                Y={currentMood.y}
-                                tags={selectedTags}
-                                onClose={handleCloseCheckIn}
-                            />
-                        </div>
-                    )}
                 </div>
 
                 {/* Dashboard Secondary Cards */}
@@ -304,15 +331,31 @@ export default function DashboardPage() {
                     <div className="space-y-4 pb-10">
                         {/* Pro Plan Card - Admin Only, above Team Mood */}
                         {isAdmin && (
-                            <div className="bg-[#141E28] rounded-2xl p-5 border border-[#2A4A5A]/40">
-                                <h3 className="text-xl font-bold text-white text-center mb-1">Pro Plan</h3>
-                                <p className="text-xs text-white/50 text-center mb-3">
-                                    Next Payment: <span className="text-white font-semibold">10 November 2025</span>
-                                </p>
-                                <div className="flex items-center justify-center gap-1.5">
-                                    <div className="w-2 h-2 rounded-full bg-red-500" />
-                                    <span className="text-[11px] text-white/30 tracking-widest">●●●● ●●●● ●●●● 0000</span>
-                                </div>
+                            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-lg">
+                                {isSubscriptionLoading ? (
+                                    <div className="flex justify-center py-2">
+                                        <div className="w-4 h-4 rounded-full border-2 border-white/20 border-t-white/60 animate-spin" />
+                                    </div>
+                                ) : currentSubscription ? (
+                                    <>
+                                        <h3 className="text-xl font-bold text-white text-center mb-1">{currentSubscription.plan_name}</h3>
+                                        <p className="text-xs text-white/50 text-center mb-3">
+                                            Next Payment:{" "}
+                                            <span className="text-white font-semibold">
+                                                {currentSubscription.expire_date
+                                                    ? new Date(currentSubscription.expire_date).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
+                                                    : '—'}
+                                            </span>
+                                        </p>
+                                        <p className="text-[11px] text-white/30 text-center">
+                                            {currentSubscription.amount_paise
+                                                ? `₹${Math.round(currentSubscription.amount_paise / 100)} / ${currentSubscription.billing_cycle ?? 'month'}`
+                                                : currentSubscription.status}
+                                        </p>
+                                    </>
+                                ) : (
+                                    <p className="text-sm text-white/40 text-center py-1">No active subscription</p>
+                                )}
                             </div>
                         )}
 
@@ -334,7 +377,10 @@ export default function DashboardPage() {
 
                         {/* Payment History - Admin Only */}
                         {isAdmin && (
-                            <PaymentHistory />
+                            <PaymentHistory
+                                subscription={currentSubscription}
+                                isLoading={isSubscriptionLoading}
+                            />
                         )}
 
                         {/* User Management - Admin Only */}
@@ -349,11 +395,13 @@ export default function DashboardPage() {
                 isOpen={isShareModalOpen}
                 onClose={() => setIsShareModalOpen(false)}
                 moodName={latestMood?.mood_name || "Current Mood"}
+                workspaceId={currentWorkspace?.id}
             />
 
             <FindInspirationModal
                 isOpen={isInspirationModalOpen}
                 onClose={() => setIsInspirationModalOpen(false)}
+                workspaceId={currentWorkspace?.id}
             />
         </div >
     );

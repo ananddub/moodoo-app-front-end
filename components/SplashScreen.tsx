@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/ui/logo";
 
 export function SplashScreen() {
     const [isVisible, setIsVisible] = useState(true);
@@ -35,7 +36,7 @@ export function SplashScreen() {
         >
             <div className="flex flex-col items-center animate-in zoom-in-50 duration-700">
                 {/* Logo or Text */}
-                <h1 className="text-4xl font-bold text-white tracking-tighter">moo.doo</h1>
+                <Logo size="xl" />
             </div>
         </div>
     );

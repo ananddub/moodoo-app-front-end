@@ -3,19 +3,27 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { getMoodColor, PETAL_OPTIONS, FlowerStage } from "@/lib/mood-constants";
 
-// --- Constants (Shape Only) ---
-
 const STAGES: FlowerStage[] = [
-    { width: 2.5, sharpness: 2.2, size: 1.0, tipArea: 100 },
-    { width: 1.6, sharpness: 4.2, size: 1.0, tipArea: 96 },
-    { width: 1.6, sharpness: 3.6, size: 1.0, tipArea: 96 },
-    { width: 1.7, sharpness: 1.9, size: 1.0, tipArea: 0 },
-    { width: 1.7, sharpness: 0.1, size: 1.0, tipArea: 0 },
+    { width: 0.9,  sharpness: 4.0, size: 1.0, tipArea: 100 },  // low pleasant: leaf/eye shape, sharp tip
+    { width: 1.05, sharpness: 2.5, size: 1.0, tipArea: 96  },
+    { width: 1.2,  sharpness: 0.1, size: 1.0, tipArea: 0   },  // mid: medium oval, round tip
+    { width: 1.4,  sharpness: 0.1, size: 1.0, tipArea: 0   },
+    { width: 1.6,  sharpness: 0.1, size: 1.0, tipArea: 0   },  // high pleasant: wide oval, very round tip
 ];
 
+const MAX_IDX = STAGES.length - 1;
+
+function valueToIndices(value?: { x: number; y: number }) {
+    if (!value) return { pIdx: 2, eIdx: 2 };
+    return {
+        pIdx: clamp(Math.round((value.x / 10) * MAX_IDX), 0, MAX_IDX),  // x = pleasantness → roundness
+        eIdx: clamp(Math.round((value.y / 10) * MAX_IDX), 0, MAX_IDX),  // y = energy → petal count
+    };
+}
+
 interface MoodFlowerProps {
-    value?: { x: number, y: number };
-    onMoodChange?: (val: { x: number, y: number }) => void;
+    value?: { x: number; y: number };
+    onMoodChange?: (val: { x: number; y: number }) => void;
 }
 
 export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
@@ -23,28 +31,16 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ width: 300, height: 300 });
 
-    const [pleasantnessIndex, setPleasantnessIndex] = useState(2);
-    const [energyIndex, setEnergyIndex] = useState(2);
-
+    // Animation targets — read directly by rAF loop, no React state needed
     const energyRef = useRef(2);
     const pleasantnessRef = useRef(2);
 
+    // Sync animation targets from controlled value prop (refs only, no setState → no re-render)
     useEffect(() => {
-        if (value) {
-            const pIdx = Math.round((value.x / 10) * (STAGES.length - 1));
-            const eIdx = Math.round((value.y / 10) * (STAGES.length - 1));
-            setPleasantnessIndex(clamp(pIdx, 0, STAGES.length - 1));
-            setEnergyIndex(clamp(eIdx, 0, STAGES.length - 1));
-        }
-    }, [value]);
-
-    useEffect(() => {
-        energyRef.current = energyIndex;
-    }, [energyIndex]);
-
-    useEffect(() => {
-        pleasantnessRef.current = pleasantnessIndex;
-    }, [pleasantnessIndex]);
+        const { pIdx, eIdx } = valueToIndices(value);
+        pleasantnessRef.current = pIdx;
+        energyRef.current = eIdx;
+    }, [value?.x, value?.y]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const animValues = useRef({
         petalCount: 5,
@@ -52,20 +48,11 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
         sharpness: 3.6,
         size: 1.0,
         tipArea: 96,
-        color: "#61899B"
+        color: "#61899B",
     });
 
     const requestRef = useRef<number>(0);
-    const touchStart = useRef<{ x: number, y: number } | null>(null);
-
-    useEffect(() => {
-        const x = (pleasantnessIndex / (STAGES.length - 1)) * 10;
-        const y = (energyIndex / (STAGES.length - 1)) * 10;
-
-        if (!value || Math.abs(value.x - x) > 0.1 || Math.abs(value.y - y) > 0.1) {
-            onMoodChange?.({ x, y });
-        }
-    }, [pleasantnessIndex, energyIndex, onMoodChange, value]);
+    const touchStart = useRef<{ x: number; y: number } | null>(null);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -88,12 +75,12 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const targetStage = STAGES[energyRef.current];
-        const targetPetal = PETAL_OPTIONS[energyRef.current];
+        const targetStage = STAGES[pleasantnessRef.current];   // pleasantness → roundness
+        const targetPetal = PETAL_OPTIONS[energyRef.current];  // energy → petal count
 
-        const pVal = (pleasantnessRef.current / (STAGES.length - 1)) * 10;
-        const eVal = (energyRef.current / (STAGES.length - 1)) * 10;
-        const targetColor = getMoodColor(pVal, eVal);
+        const pVal = (pleasantnessRef.current / MAX_IDX) * 10;
+        const eVal = (energyRef.current / MAX_IDX) * 10;
+        const targetColor = getMoodColor(pVal, eVal);  // getMoodColor(pleasantness, energy)
 
         const smoothing = 0.1;
         const petalSmoothing = 0.08;
@@ -110,56 +97,53 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
         const { width: pWidth, height: pHeight } = canvas;
         const center = { x: pWidth / 2, y: pHeight / 2 };
 
-        const paintRose = () => {
-            ctx.lineWidth = 2;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            const baseAmplitude = (pWidth / 2 - 40) * av.size;
-            const k = Math.ceil(av.petalCount);
-            const petalHalfAngle = (Math.PI / 6) * av.width;
-            const steps = 40;
-            const angleIncrement = 2.0 / steps;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const baseAmplitude = (pWidth / 2 - 40) * av.size;
+        const k = Math.ceil(av.petalCount);
+        const petalHalfAngle = (Math.PI / 6) * av.width;
+        const steps = 40;
+        const angleIncrement = 2.0 / steps;
 
-            for (let pIdx = 0; pIdx < k; pIdx++) {
-                const visibility = Math.max(0, Math.min(1, av.petalCount - pIdx));
-                if (visibility <= 0) continue;
+        for (let pIdx = 0; pIdx < k; pIdx++) {
+            const visibility = Math.max(0, Math.min(1, av.petalCount - pIdx));
+            if (visibility <= 0) continue;
 
-                const rotation = (2 * Math.PI / av.petalCount) * pIdx + (Math.PI / 6);
-                ctx.beginPath();
-                ctx.strokeStyle = `rgba(255, 255, 255, ${visibility})`;
+            const rotation = (2 * Math.PI / av.petalCount) * pIdx + (Math.PI / 6);
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${visibility})`;
 
-                for (let i = 0; i <= steps; i++) {
-                    const t = i * angleIncrement - 1;
-                    const cosVal = Math.cos(t * Math.PI / 2);
-                    let r = 0;
+            for (let i = 0; i <= steps; i++) {
+                const t = i * angleIncrement - 1;
+                const cosVal = Math.cos(t * Math.PI / 2);
+                let r = 0;
 
-                    if (av.tipArea > 50) {
-                        const tipP = 1 - Math.abs(t);
-                        const pow = 10 - (av.tipArea - 10) * 8.5 / 90;
-                        const tipF = Math.pow(tipP, pow);
-                        r = cosVal * (1 - tipF) + Math.pow(cosVal, av.sharpness) * tipF;
+                if (av.tipArea > 50) {
+                    const tipP = 1 - Math.abs(t);
+                    const pow = 10 - (av.tipArea - 10) * 8.5 / 90;
+                    const tipF = Math.pow(tipP, pow);
+                    r = cosVal * (1 - tipF) + Math.pow(cosVal, av.sharpness) * tipF;
+                } else {
+                    if (av.sharpness <= 1.0) {
+                        const tri = 1 - Math.abs(t);
+                        const tMorph = Math.max(0, Math.min(1, (av.sharpness - 0.3) / 0.7));
+                        r = cosVal * (1 - tMorph) + tri * tMorph;
                     } else {
-                        if (av.sharpness <= 1.0) {
-                            const tri = 1 - Math.abs(t);
-                            const tMorph = Math.max(0, Math.min(1, (av.sharpness - 0.3) / 0.7));
-                            r = cosVal * (1 - tMorph) + tri * tMorph;
-                        } else {
-                            r = Math.pow(1 - Math.abs(t), av.sharpness);
-                        }
+                        r = Math.pow(1 - Math.abs(t), av.sharpness);
                     }
-
-                    const radius = baseAmplitude * r;
-                    const theta = t * petalHalfAngle + rotation;
-                    const x = center.x + radius * Math.cos(theta);
-                    const y = center.y + radius * Math.sin(theta);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
                 }
-                ctx.stroke();
-            }
-        };
 
-        paintRose();
+                const radius = baseAmplitude * r;
+                const theta = t * petalHalfAngle + rotation;
+                const x = center.x + radius * Math.cos(theta);
+                const y = center.y + radius * Math.sin(theta);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
         requestRef.current = requestAnimationFrame(draw);
     }, []);
 
@@ -171,29 +155,43 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
     const handleTouchStart = (e: React.TouchEvent | React.MouseEvent) => {
         const clientX = 'touches' in e ? (e as React.TouchEvent).touches[0].clientX : (e as React.MouseEvent).clientX;
         const clientY = 'touches' in e ? (e as React.TouchEvent).touches[0].clientY : (e as React.MouseEvent).clientY;
-        touchStart.current = { x: clientX, y: clientY };
-    };
+        
+        const startX = value?.x ?? 5;
+        const startY = value?.y ?? 5;
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
 
-    const handleTouchEnd = (e: React.TouchEvent | React.MouseEvent) => {
-        if (!touchStart.current) return;
-        const clientX = 'changedTouches' in e ? (e as React.TouchEvent).changedTouches[0].clientX : (e as React.MouseEvent).clientX;
-        const clientY = 'changedTouches' in e ? (e as React.TouchEvent).changedTouches[0].clientY : (e as React.MouseEvent).clientY;
-        const diffX = clientX - touchStart.current.x;
-        const diffY = clientY - touchStart.current.y;
-        touchStart.current = null;
-        const threshold = 30;
+        // Use a multiplier to make dragging feel more responsive (e.g. dragging half screen goes full range)
+        const sensitivity = 1.5;
 
-        if (Math.abs(diffX) > Math.abs(diffY)) {
-            if (Math.abs(diffX) > threshold) {
-                if (diffX > 0) setPleasantnessIndex(p => Math.min(STAGES.length - 1, p + 1));
-                else setPleasantnessIndex(p => Math.max(0, p - 1));
-            }
-        } else {
-            if (Math.abs(diffY) > threshold) {
-                if (diffY > 0) setEnergyIndex(e => Math.max(0, e - 1));
-                else setEnergyIndex(e => Math.min(STAGES.length - 1, e + 1));
-            }
-        }
+        const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
+            const currentClientX = 'touches' in moveEvent ? (moveEvent as TouchEvent).touches[0].clientX : (moveEvent as MouseEvent).clientX;
+            const currentClientY = 'touches' in moveEvent ? (moveEvent as TouchEvent).touches[0].clientY : (moveEvent as MouseEvent).clientY;
+            
+            const diffX = currentClientX - clientX;
+            const diffY = currentClientY - clientY;
+
+            const deltaX = (diffX / rect.width) * 10 * sensitivity;
+            // Negative because Y goes up (screen Y goes down)
+            const deltaY = -(diffY / rect.height) * 10 * sensitivity;
+
+            onMoodChange?.({
+                x: Math.max(0, Math.min(10, startX + deltaX)),
+                y: Math.max(0, Math.min(10, startY + deltaY))
+            });
+        };
+
+        const handleUp = () => {
+            window.removeEventListener('mousemove', handleMove);
+            window.removeEventListener('mouseup', handleUp);
+            window.removeEventListener('touchmove', handleMove);
+            window.removeEventListener('touchend', handleUp);
+        };
+
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleUp);
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleUp);
     };
 
     return (
@@ -201,9 +199,7 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
             ref={containerRef}
             className="w-full h-full cursor-grab active:cursor-grabbing touch-none flex items-center justify-center overflow-hidden"
             onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
             onMouseDown={handleTouchStart}
-            onMouseUp={handleTouchEnd}
         >
             <canvas
                 ref={canvasRef}

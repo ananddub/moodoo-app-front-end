@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 
 import { NavigationMenu } from "@/components/dashboard/NavigationMenu";
 import { Menu } from "lucide-react";
+import { Logo } from "@/components/ui/logo";
 
 export default function TeamPage() {
     const { currentWorkspace } = useWorkspace();
@@ -88,7 +89,7 @@ export default function TeamPage() {
 
             <div className="sticky top-0 z-30 p-4 pb-0 bg-background/80 backdrop-blur-md">
                 <div className="flex items-center justify-between mb-4 bg-black/95 px-6 py-4 rounded-[2rem] border border-white/5 shadow-2xl">
-                    <h1 className="text-xl font-bold tracking-tight text-white select-none">moo.doo</h1>
+                    <Logo size="md" />
                     <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(true)} className="rounded-full hover:bg-white/10 text-white">
                         <Menu className="w-6 h-6" />
                     </Button>

@@ -1,0 +1,64 @@
+--- app/dashboard/page.tsx
++++ app/dashboard/page.tsx
+@@ -187,7 +187,7 @@
+ 
+                                 {/* Pleasantness Axis (Top) */}
+                                 <div
+-                                    className="absolute top-0 left-0 right-0 h-10 -mt-5 flex items-center cursor-pointer z-20"
++                                    className="absolute top-0 left-0 right-0 h-12 -mt-6 flex items-center cursor-pointer z-20"
+                                     onMouseDown={(e) => {
+                                         const rect = e.currentTarget.getBoundingClientRect();
+                                         const handleMove = (moveEvent: MouseEvent) => {
+@@ -212,17 +212,21 @@
+                                     <div className="absolute top-0 left-0 text-[12px] font-bold text-white tracking-widest whitespace-nowrap -mt-6">
+                                         Pleasantness &rarr;
+                                     </div>
+-                                    <div className="w-full h-[1.5px] bg-white relative">
+-                                        <div
+-                                            className="absolute top-1/2 -translate-y-1/2 w-6 h-6 bg-white rounded-full shadow-md"
+-                                            style={{ left: `${currentMood.x * 10}%`, transform: 'translate(-50%, -50%)' }}
+-                                        />
++                                    <div className="w-full h-10 bg-black/20 backdrop-blur-md border border-white/20 rounded-full p-1 shadow-inner relative">
++                                        <div className="w-full h-full relative">
++                                            <div
++                                                className="absolute top-0 h-8 w-8 bg-white rounded-full shadow-md flex items-center justify-center transition-transform pointer-events-none"
++                                                style={{ left: `calc(${currentMood.x * 10}% - ${currentMood.x * 10 * 0.01 * 32}px)` }}
++                                            >
++                                                <span className="text-black font-bold text-xs">X</span>
++                                            </div>
++                                        </div>
+                                     </div>
+                                 </div>
+ 
+                                 {/* Energy Axis (Right) */}
+                                 <div
+-                                    className="absolute right-0 top-0 bottom-0 w-10 -mr-5 flex justify-center cursor-pointer z-20"
++                                    className="absolute right-0 top-0 bottom-0 w-12 -mr-6 flex justify-center cursor-pointer z-20"
+                                     onMouseDown={(e) => {
+                                         const rect = e.currentTarget.getBoundingClientRect();
+                                         const handleMove = (moveEvent: MouseEvent) => {
+@@ -244,14 +248,16 @@
+                                         setCurrentMood(prev => ({ ...prev, y: y * 10 }));
+                                     }}
+                                 >
+-                                    <div className="h-full w-[1.5px] bg-white relative">
+-                                        <div className="absolute bottom-0 right-0 text-[12px] font-bold text-white -rotate-90 origin-bottom-right whitespace-nowrap tracking-widest -mr-6">
+-                                            &uarr; Energy
++                                    <div className="absolute top-0 right-0 text-[12px] font-bold text-white -rotate-90 origin-bottom-right whitespace-nowrap tracking-widest -mr-6 mt-6">
++                                        &uarr; Energy
++                                    </div>
++                                    <div className="h-full w-10 bg-black/20 backdrop-blur-md border border-white/20 rounded-full p-1 shadow-inner relative">
++                                        <div className="w-full h-full relative">
++                                            <div
++                                                className="absolute left-0 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center transition-transform pointer-events-none"
++                                                style={{ top: `calc(${100 - currentMood.y * 10}% - ${(100 - currentMood.y * 10) * 0.01 * 32}px)` }}
++                                            >
++                                                <span className="text-black font-bold text-xs">Y</span>
++                                            </div>
+                                         </div>
+-                                        <div
+-                                            className="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-white rounded-full shadow-md"
+-                                            style={{ top: `${100 - (currentMood.y * 10)}%`, transform: 'translate(-50%, -50%)' }}
+-                                        />
+                                     </div>
+                                 </div>

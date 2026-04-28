@@ -189,3 +189,73 @@ export interface ApiResponse<T> {
     status?: string;
     successfully?: boolean;
 }
+
+export interface PlanResponse {
+    id?: number;
+    name?: string;
+    amount_paise?: number;
+    billing_cycle?: string;
+    currency?: string;
+    is_active?: boolean;
+    created_at?: string;
+}
+
+export interface CreateSubscriptionRequest {
+    workspace_id: string;
+    plan_id: number;
+    max_users: number;
+}
+
+export interface SubscriptionResponse {
+    id?: number;
+    user_id?: string;
+    workspace_id?: string;
+    plan_id?: number;
+    max_users?: number;
+    amount?: number;
+    amount_paid?: number;
+    discount?: number;
+    status?: string;
+    rzp_order_id?: string;
+    start_date?: string;
+    expire_date?: string;
+    cancelled_at?: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface SubscriptionWithPlanResponse extends SubscriptionResponse {
+    plan_name?: string;
+    amount_paise?: number;
+    billing_cycle?: string;
+    currency?: string;
+}
+
+export interface SubscriptionStatusResponse {
+    status?: string;
+    is_verified?: boolean;
+}
+
+export interface VerifyPaymentRequest {
+    subscription_id: number;
+    rzp_order_id: string;
+    rzp_payment_id: string;
+    rzp_signature: string;
+}
+export interface CreateResourceRequest {
+    name: string;
+    type: string;
+    workspace_id: string;
+    description?: string;
+    url?: string;
+}
+
+export interface ResourceResponse {
+    id: string;
+    name: string;
+    type: string;
+    workspace_id: string;
+    description?: string;
+    url?: string;
+    created_at?: string;
+}

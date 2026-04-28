@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { Logo } from "@/components/ui/logo";
 
 function AuthHeaderContent() {
     const pathname = usePathname();
@@ -10,14 +11,12 @@ function AuthHeaderContent() {
 
     const isSignup = pathname === "/signup";
     const flow = searchParams.get("flow") || searchParams.get("mode");
-    const isAdmin = flow === "admin";
+    const isAdmin = flow !== "standard";
 
     return (
-        <header className="flex items-center justify-between p-6 w-full sticky top-0 z-50 bg-[#121214]">
+        <header className="flex items-center justify-between p-6 w-full sticky top-0 z-50 bg-[#121214] border-b border-[#383838]">
             <Link href="/" className="select-none">
-                <h1 className="text-xl font-black tracking-tighter text-white">
-                    moo.doo
-                </h1>
+                <Logo size="md" />
             </Link>
 
             <div className="text-right">

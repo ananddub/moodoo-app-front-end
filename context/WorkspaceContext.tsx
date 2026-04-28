@@ -50,15 +50,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     };
 
     const createWorkspace = async (data: CreateWorkspaceRequest): Promise<boolean> => {
-        try {
-            const response = await workspaceService.createWorkspace(data);
-            if (response.successfully && response.data) {
-                await refreshWorkspaces();
-                // keeping logic simple, maybe set current to new one?
-                return true;
-            }
-        } catch (error) {
-            console.error("Failed to create workspace", error);
+        const response = await workspaceService.createWorkspace(data);
+        if (response.successfully && response.data) {
+            await refreshWorkspaces();
+            return true;
         }
         return false;
     };

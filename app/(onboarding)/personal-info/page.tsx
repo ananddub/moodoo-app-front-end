@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Camera, ArrowLeft, UserRound, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { userService } from "@/services/users";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export default function PersonalInfoPage() {
@@ -65,7 +64,7 @@ export default function PersonalInfoPage() {
             const res = await userService.updateProfile({ name });
             if (res.successfully) {
                 await refreshUser();
-                router.push("/invite");
+                router.push("/pricing");
             }
         } catch (error) {
             console.error("Profile update failed", error);
@@ -79,7 +78,7 @@ export default function PersonalInfoPage() {
             {/* Header */}
             <div className="mt-8 flex justify-between items-center">
                 <ArrowLeft className="w-6 h-6 cursor-pointer text-white/60 hover:text-white" onClick={() => router.back()} />
-                <span className="text-sm font-medium text-white/40">Step 1 of 5</span>
+                <span className="text-sm font-medium text-white/40">Step 3 of 5</span>
                 <div className="w-6" /> {/* Spacer */}
             </div>
 
@@ -126,11 +125,11 @@ export default function PersonalInfoPage() {
                             className="relative w-32 h-32 rounded-full bg-[#1A1B1E] flex items-center justify-center cursor-pointer hover:bg-[#E3C804]/5 border-2 border-dashed border-white/10 hover:border-[#E3C804]/30 transition-all group overflow-hidden"
                         >
                             {avatarPreview ? (
-                                <Image
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
                                     src={avatarPreview}
                                     alt="Avatar"
-                                    fill
-                                    className="object-cover"
+                                    className="w-full h-full object-cover"
                                 />
                             ) : (
                                 <Camera className="w-8 h-8 text-white/20 group-hover:text-[#E3C804] transition-colors" />

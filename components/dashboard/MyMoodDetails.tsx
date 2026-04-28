@@ -64,7 +64,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
         <div className="w-full bg-transparent overflow-hidden mb-20">
             <Accordion type="single" collapsible defaultValue="">
                 <AccordionItem value="item-1" className="border-none">
-                    <AccordionTrigger className="px-6 py-4 hover:no-underline group bg-[#131D26] rounded-2xl border border-[#2A4A5A]/40 data-[state=open]:rounded-b-none transition-all">
+                    <AccordionTrigger className="px-6 py-4 hover:no-underline group bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-sm data-[state=open]:rounded-b-none transition-all">
                         <div className="flex items-center justify-between w-full pr-2">
                             <div className="flex items-center gap-3">
                                 <span className="font-bold text-sm uppercase tracking-widest text-white/90">My Mood</span>
@@ -79,15 +79,15 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                         </div>
                     </AccordionTrigger>
 
-                    <AccordionContent className="px-5 pb-6 pt-6 bg-[#0D1820] rounded-b-2xl border-x border-b border-[#2A4A5A]/40">
+                    <AccordionContent className="px-5 pb-6 pt-6 bg-white/5 backdrop-blur-md rounded-b-2xl border-x border-b border-white/20">
                         <div className="space-y-4">
 
                             {/* Time Filter */}
                             <div className="mb-2">
-                                <select className="bg-[#141E28] border border-[#2A4A5A]/60 rounded-xl px-4 py-2.5 text-sm text-white/70 font-medium w-full focus:outline-none focus:border-[#5A8A9A]">
-                                    <option>Last 7 Days</option>
-                                    <option>Last 30 Days</option>
-                                    <option>All Time</option>
+                                <select className="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white/90 font-medium w-full focus:outline-none focus:border-white/40">
+                                    <option className="text-black">Last 7 Days</option>
+                                    <option className="text-black">Last 30 Days</option>
+                                    <option className="text-black">All Time</option>
                                 </select>
                             </div>
 
@@ -108,8 +108,8 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
 
 
                                     {/* 1. My Vibe Today */}
-                                    <div className="relative overflow-hidden rounded-2xl bg-[#141E28] border border-[#2A4A5A]/40 p-6">
-                                        <div className="absolute top-0 left-0 w-full h-[60px] bg-gradient-to-b from-[#E3C804]/10 to-transparent pointer-events-none" />
+                                    <div className="relative overflow-hidden rounded-2xl bg-white/10 border border-white/20 shadow-sm p-6">
+                                        <div className="absolute top-0 left-0 w-full h-[60px] bg-gradient-to-b from-[#E3C804]/20 to-transparent pointer-events-none" />
 
                                         <div className="absolute top-3 right-3">
                                             <div
@@ -139,7 +139,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                                     </div>
 
                                     {/* 2. My Mood Pattern */}
-                                    <div className="bg-[#141E28] rounded-2xl p-5 border border-[#2A4A5A]/40">
+                                    <div className="bg-white/10 rounded-2xl p-5 border border-white/20 shadow-sm">
                                         <div className="flex items-center justify-between mb-6">
                                             <span className="text-lg font-bold text-white">My Mood Pattern</span>
                                             <div className="flex items-center gap-4 text-[10px]">
@@ -243,7 +243,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                                     </div>
 
                                     {/* 3. Micro Reflection */}
-                                    <div className="bg-[#141E28] rounded-2xl p-6 border border-[#2A4A5A]/40">
+                                    <div className="bg-white/10 rounded-2xl p-6 border border-white/20 shadow-sm">
                                         <div className="flex items-center justify-between mb-5">
                                             <h4 className="font-bold text-white text-base">Micro Reflection</h4>
                                         </div>
@@ -256,7 +256,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                                         <div className="space-y-3">
                                             <label className="text-xs text-white/50 font-medium ml-1">What would you like to reflect on?</label>
                                             <textarea
-                                                className="w-full bg-[#0D1820] border border-[#2A4A5A]/40 rounded-2xl p-4 text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#E3C804]/50 min-h-[120px] resize-none placeholder:text-white/20 transition-all"
+                                                className="w-full bg-white/10 border border-white/20 rounded-2xl p-4 text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#E3C804]/50 min-h-[120px] resize-none placeholder:text-white/40 transition-all"
                                                 placeholder="Briefly describe your feeling..."
                                             />
                                         </div>
