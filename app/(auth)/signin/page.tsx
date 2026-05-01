@@ -17,6 +17,7 @@ function SigninForm() {
     const [email, setEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [showSignupHint, setShowSignupHint] = useState(false);
     const [isAdminFlow, setIsAdminFlow] = useState(true);
     const [isEmailHovered, setIsEmailHovered] = useState(false);
 
@@ -35,6 +36,7 @@ function SigninForm() {
 
         setIsLoading(true);
         setError(null);
+        setShowSignupHint(false);
 
         try {
             if (isAdminFlow) {
@@ -43,14 +45,24 @@ function SigninForm() {
                 await authService.signIn({ email });
             }
             router.push(`/otp?email=${encodeURIComponent(email)}&mode=signin&flow=${isAdminFlow ? 'admin' : 'standard'}`);
-        } catch (error: any) {
-            const message = error?.response?.data?.message || "";
+        } catch (err: unknown) {
+            const axiosErr = err as { response?: { status?: number; data?: { message?: string } } };
+            const status = axiosErr?.response?.status;
+            const message = axiosErr?.response?.data?.message || "";
+
             if (message.toLowerCase().includes("otp sent")) {
                 router.push(`/otp?email=${encodeURIComponent(email)}&mode=signin&flow=${isAdminFlow ? 'admin' : 'standard'}`);
                 return;
             }
-            console.error("Login failed", error);
-            setError(message || "Login failed.");
+
+            console.error("Login failed", err);
+
+            if (status === 401 || status === 404 || message.toLowerCase().includes("not found")) {
+                setError("No account found for this email.");
+                setShowSignupHint(true);
+            } else {
+                setError(message || "Login failed.");
+            }
         } finally {
             setIsLoading(false);
         }
@@ -122,6 +134,20 @@ function SigninForm() {
                             )}
                         </div>
                     </div>
+
+                    {error && (
+                        <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-4 text-sm">
+                            <p className="text-red-400 font-semibold">{error}</p>
+                            {showSignupHint && (
+                                <Link
+                                    href={`/signup?email=${encodeURIComponent(email)}`}
+                                    className="text-[#E3C804] mt-1 inline-block hover:underline text-xs font-bold"
+                                >
+                                    Create an account →
+                                </Link>
+                            )}
+                        </div>
+                    )}
 
                     <Button
                         type="submit"

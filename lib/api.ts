@@ -33,6 +33,8 @@ api.interceptors.response.use(
             originalRequest.url?.includes('/auth/refresh') ||
             originalRequest.url?.includes('/auth/signin') ||
             originalRequest.url?.includes('/auth/signup') ||
+            originalRequest.url?.includes('/auth/admin/signin') ||
+            originalRequest.url?.includes('/auth/admin/signup') ||
             originalRequest.url?.includes('/auth/verify') ||
             originalRequest.url?.includes('/auth/logout');
 
