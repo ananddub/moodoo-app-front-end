@@ -183,7 +183,7 @@ function PaymentPageContent() {
             </div>
 
             {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto px-4 py-2">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-2 min-w-0">
 
                 {/* ── Card ── */}
                 <button onClick={() => setMethod("card")} className="w-full flex items-center gap-3 py-4">
@@ -204,13 +204,13 @@ function PaymentPageContent() {
                                     placeholder="0000 0000 0000 0000"
                                     value={cardNumber}
                                     onChange={e => setCardNumber(formatCardNumber(e.target.value))}
-                                    className="flex-1 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
+                                    className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
                                 />
                             </FieldWrap>
                         </div>
 
                         <div className="flex gap-3">
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                                 <label className="block text-[12px] font-medium text-white/60 mb-1.5">Exp. Date</label>
                                 <FieldWrap>
                                     <Calendar className="w-4 h-4 text-white/30 shrink-0" />
@@ -220,11 +220,11 @@ function PaymentPageContent() {
                                         placeholder="00/00"
                                         value={expDate}
                                         onChange={e => setExpDate(formatExpDate(e.target.value))}
-                                        className="flex-1 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
+                                        className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
                                     />
                                 </FieldWrap>
                             </div>
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                                 <label className="block text-[12px] font-medium text-white/60 mb-1.5">CVV</label>
                                 <FieldWrap>
                                     <KeyRound className="w-4 h-4 text-white/30 shrink-0" />
@@ -235,7 +235,7 @@ function PaymentPageContent() {
                                         maxLength={4}
                                         value={cvv}
                                         onChange={e => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                                        className="flex-1 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
+                                        className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
                                     />
                                 </FieldWrap>
                             </div>
@@ -250,7 +250,7 @@ function PaymentPageContent() {
                                     placeholder="Full name on Card"
                                     value={cardName}
                                     onChange={e => setCardName(e.target.value)}
-                                    className="flex-1 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
+                                    className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
                                 />
                             </FieldWrap>
                         </div>
@@ -262,7 +262,7 @@ function PaymentPageContent() {
                                 <select
                                     value={country}
                                     onChange={e => setCountry(e.target.value)}
-                                    className="flex-1 bg-transparent outline-none text-[14px] text-white appearance-none cursor-pointer"
+                                    className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white appearance-none cursor-pointer"
                                 >
                                     <option value="India" className="bg-[#1E1E1E]">India</option>
                                     <option value="United States" className="bg-[#1E1E1E]">United States</option>
@@ -295,7 +295,7 @@ function PaymentPageContent() {
                                 placeholder="yourname@okicici"
                                 value={upiId}
                                 onChange={e => setUpiId(e.target.value)}
-                                className="flex-1 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
+                                className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white placeholder:text-white/20"
                             />
                         </FieldWrap>
                     </div>
@@ -318,7 +318,7 @@ function PaymentPageContent() {
                             <select
                                 value={bank}
                                 onChange={e => setBank(e.target.value)}
-                                className="flex-1 bg-transparent outline-none text-[14px] text-white appearance-none cursor-pointer"
+                                className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-white appearance-none cursor-pointer"
                             >
                                 {BANKS.map(b => (
                                     <option key={b.code} value={b.code} className="bg-[#1E1E1E]">{b.name}</option>
@@ -368,7 +368,7 @@ function Radio({ active }: { active: boolean }) {
 
 function FieldWrap({ children }: { children: React.ReactNode }) {
     return (
-        <div className="flex items-center h-[52px] bg-[#1E1E1E] rounded-xl px-4 gap-3 border border-[#2A2A2A]">
+        <div className="flex items-center h-[52px] bg-[#1E1E1E] rounded-xl px-4 gap-3 border border-[#2A2A2A] min-w-0">
             {children}
         </div>
     );

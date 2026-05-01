@@ -13,12 +13,39 @@ const STAGES: FlowerStage[] = [
 
 const MAX_IDX = STAGES.length - 1;
 
+// Returns float indices so callers can interpolate between adjacent stages
+// instead of snapping. Mid-drag this is what makes the motion feel continuous.
 function valueToIndices(value?: { x: number; y: number }) {
     if (!value) return { pIdx: 2, eIdx: 2 };
     return {
-        pIdx: clamp(Math.round((value.x / 10) * MAX_IDX), 0, MAX_IDX),  // x = pleasantness → roundness
-        eIdx: clamp(Math.round((value.y / 10) * MAX_IDX), 0, MAX_IDX),  // y = energy → petal count
+        pIdx: clamp((value.x / 10) * MAX_IDX, 0, MAX_IDX),
+        eIdx: clamp((value.y / 10) * MAX_IDX, 0, MAX_IDX),
     };
+}
+
+function lerp(a: number, b: number, t: number) {
+    return a + (b - a) * t;
+}
+
+function lerpStage(idx: number): FlowerStage {
+    const lo = Math.floor(idx);
+    const hi = Math.min(MAX_IDX, lo + 1);
+    const t = idx - lo;
+    const a = STAGES[lo];
+    const b = STAGES[hi];
+    return {
+        width:     lerp(a.width,     b.width,     t),
+        sharpness: lerp(a.sharpness, b.sharpness, t),
+        size:      lerp(a.size,      b.size,      t),
+        tipArea:   lerp(a.tipArea,   b.tipArea,   t),
+    };
+}
+
+function lerpPetalOption(idx: number) {
+    const lo = Math.floor(idx);
+    const hi = Math.min(MAX_IDX, lo + 1);
+    const t = idx - lo;
+    return lerp(PETAL_OPTIONS[lo], PETAL_OPTIONS[hi], t);
 }
 
 interface MoodFlowerProps {
@@ -52,6 +79,7 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
     });
 
     const requestRef = useRef<number>(0);
+    const lastFrameTimeRef = useRef<number>(0);
     const touchStart = useRef<{ x: number; y: number } | null>(null);
 
     useEffect(() => {
@@ -60,7 +88,7 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
             if (containerRef.current) {
                 const { clientWidth, clientHeight } = containerRef.current;
                 const size = Math.min(clientWidth, clientHeight);
-                setDimensions({ width: size, height: size });
+                setDimensions(prev => (prev.width === size ? prev : { width: size, height: size }));
             }
         };
         const observer = new ResizeObserver(updateDimensions);
@@ -69,29 +97,40 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
         return () => observer.disconnect();
     }, []);
 
-    const draw = useCallback(() => {
+    const draw = useCallback((now: number) => {
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+            requestRef.current = requestAnimationFrame(draw);
+            return;
+        }
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const targetStage = STAGES[pleasantnessRef.current];   // pleasantness → roundness
-        const targetPetal = PETAL_OPTIONS[energyRef.current];  // energy → petal count
+        // Time-based interpolation — feels the same regardless of framerate.
+        // Cap dt at 100ms so a backgrounded tab doesn't cause a huge jump on resume.
+        const last = lastFrameTimeRef.current || now;
+        const dt = Math.min(0.1, (now - last) / 1000);
+        lastFrameTimeRef.current = now;
+
+        const targetStage = lerpStage(pleasantnessRef.current);
+        const targetPetal = lerpPetalOption(energyRef.current);
 
         const pVal = (pleasantnessRef.current / MAX_IDX) * 10;
         const eVal = (energyRef.current / MAX_IDX) * 10;
-        const targetColor = getMoodColor(pVal, eVal);  // getMoodColor(pleasantness, energy)
+        const targetColor = getMoodColor(pVal, eVal);
 
-        const smoothing = 0.1;
-        const petalSmoothing = 0.08;
+        // Half-life based easing: 1 - exp(-dt / halflife).
+        // ~7 Hz convergence for stage props, ~5 Hz for petal count.
+        const stageFactor = 1 - Math.exp(-dt * 7);
+        const petalFactor = 1 - Math.exp(-dt * 5);
         const av = animValues.current;
 
-        av.petalCount += (targetPetal - av.petalCount) * petalSmoothing;
-        av.width += (targetStage.width - av.width) * smoothing;
-        av.sharpness += (targetStage.sharpness - av.sharpness) * smoothing;
-        av.size += (targetStage.size - av.size) * smoothing;
-        av.tipArea += (targetStage.tipArea - av.tipArea) * smoothing;
-        av.color = interpolateColor(av.color, targetColor, smoothing);
+        av.petalCount += (targetPetal - av.petalCount) * petalFactor;
+        av.width += (targetStage.width - av.width) * stageFactor;
+        av.sharpness += (targetStage.sharpness - av.sharpness) * stageFactor;
+        av.size += (targetStage.size - av.size) * stageFactor;
+        av.tipArea += (targetStage.tipArea - av.tipArea) * stageFactor;
+        av.color = interpolateColor(av.color, targetColor, stageFactor);
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const { width: pWidth, height: pHeight } = canvas;
@@ -148,6 +187,7 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
     }, []);
 
     useEffect(() => {
+        lastFrameTimeRef.current = 0;
         requestRef.current = requestAnimationFrame(draw);
         return () => cancelAnimationFrame(requestRef.current);
     }, [draw]);
@@ -164,10 +204,17 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
         // Use a multiplier to make dragging feel more responsive (e.g. dragging half screen goes full range)
         const sensitivity = 1.5;
 
+        // rAF-throttled — high-DPI mice fire 500+ events/sec; without this the
+        // parent state churns faster than its CSS transitions can settle, which
+        // shows up as a flicker on the bg color and stepped flower motion.
+        let pendingFrame: number | null = null;
+        let pendingX = startX;
+        let pendingY = startY;
+
         const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
             const currentClientX = 'touches' in moveEvent ? (moveEvent as TouchEvent).touches[0].clientX : (moveEvent as MouseEvent).clientX;
             const currentClientY = 'touches' in moveEvent ? (moveEvent as TouchEvent).touches[0].clientY : (moveEvent as MouseEvent).clientY;
-            
+
             const diffX = currentClientX - clientX;
             const diffY = currentClientY - clientY;
 
@@ -175,13 +222,26 @@ export function MoodFlower({ value, onMoodChange }: MoodFlowerProps) {
             // Negative because Y goes up (screen Y goes down)
             const deltaY = -(diffY / rect.height) * 10 * sensitivity;
 
-            onMoodChange?.({
-                x: Math.max(0, Math.min(10, startX + deltaX)),
-                y: Math.max(0, Math.min(10, startY + deltaY))
+            pendingX = Math.max(0, Math.min(10, startX + deltaX));
+            pendingY = Math.max(0, Math.min(10, startY + deltaY));
+
+            if (pendingFrame !== null) return;
+            pendingFrame = requestAnimationFrame(() => {
+                pendingFrame = null;
+                onMoodChange?.({ x: pendingX, y: pendingY });
             });
         };
 
         const handleUp = () => {
+            if (pendingFrame !== null) {
+                cancelAnimationFrame(pendingFrame);
+                pendingFrame = null;
+            }
+            // Snap to the nearest stage on release so the flower doesn't stay
+            // parked in a half-state. The rAF lerp animates the visuals to
+            // this new target smoothly.
+            const snap = (val: number) => Math.round((val / 10) * MAX_IDX) / MAX_IDX * 10;
+            onMoodChange?.({ x: snap(pendingX), y: snap(pendingY) });
             window.removeEventListener('mousemove', handleMove);
             window.removeEventListener('mouseup', handleUp);
             window.removeEventListener('touchmove', handleMove);
