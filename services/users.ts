@@ -6,7 +6,8 @@ import {
     AvatarURLResponse,
     UploadURLResponse,
     ConfirmUploadRequest,
-    SuccessResponse
+    SuccessResponse,
+    UserStatsResponse,
 } from '@/types/api';
 
 export const userService = {
@@ -33,5 +34,12 @@ export const userService = {
     async confirmUpload(data: ConfirmUploadRequest): Promise<ApiResponse<ProfileResponse>> {
         const response = await api.post<ApiResponse<ProfileResponse>>('/profile/avatar/confirm', data);
         return response.data;
-    }
+    },
+
+    async getUserStats(workspaceId?: string): Promise<ApiResponse<UserStatsResponse>> {
+        const response = await api.get<ApiResponse<UserStatsResponse>>('/users/me/stats', {
+            params: workspaceId ? { workspace_id: workspaceId } : undefined,
+        });
+        return response.data;
+    },
 };

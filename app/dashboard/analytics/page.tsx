@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { moodService } from "@/services/mood";
-import { MoodResponse } from "@/types/api";
+import { MoodResponse, MoodAnalysis } from "@/types/api";
 import { MoodChart } from "@/components/MoodChart";
 import { Loader2 } from "lucide-react";
 
@@ -17,12 +17,12 @@ export default function AnalyticsPage() {
     const { currentWorkspace } = useWorkspace();
     const { isAdmin } = useAuth();
     const [activeTab, setActiveTab] = useState<"me" | "team">("me");
-    const [teamPeriod, setTeamPeriod] = useState<"weekly" | "monthly">("weekly");
+    const [teamDays, setTeamDays] = useState<7 | 30 | 0>(7);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Data states
     const [history, setHistory] = useState<MoodResponse[]>([]);
-    const [analysis, setAnalysis] = useState<any>(null); // Type: MoodAnalysis
+    const [analysis, setAnalysis] = useState<MoodAnalysis | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
 
@@ -31,9 +31,9 @@ export default function AnalyticsPage() {
         // ... (existing logic)
         if (currentWorkspace?.id) {
             if (activeTab === "me") loadHistory(currentWorkspace.id);
-            else if (activeTab === "team" && isAdmin) loadTeamAnalysis(currentWorkspace.id, teamPeriod);
+            else if (activeTab === "team" && isAdmin) loadTeamAnalysis(currentWorkspace.id, teamDays);
         }
-    }, [currentWorkspace, activeTab, teamPeriod, isAdmin]);
+    }, [currentWorkspace, activeTab, teamDays, isAdmin]);
 
     const loadHistory = async (workspaceId: string) => {
         setIsLoading(true);
@@ -43,10 +43,10 @@ export default function AnalyticsPage() {
         } catch (error) { console.error(error); } finally { setIsLoading(false); }
     };
 
-    const loadTeamAnalysis = async (workspaceId: string, period: "weekly" | "monthly") => {
+    const loadTeamAnalysis = async (workspaceId: string, days: number) => {
         setIsLoading(true);
         try {
-            const res = period === "weekly" ? await moodService.getWeeklyAnalysis(workspaceId) : await moodService.getMonthlyAnalysis(workspaceId);
+            const res = await moodService.getTeamAnalysis(workspaceId, days);
             if (res.successfully && res.data) setAnalysis(res.data);
         } catch (error) { console.error(error); } finally { setIsLoading(false); }
     };
@@ -112,18 +112,15 @@ export default function AnalyticsPage() {
                 <div className="space-y-6">
                     {/* Period Switcher */}
                     <div className="flex justify-end gap-2 mb-2">
-                        <button
-                            onClick={() => setTeamPeriod("weekly")}
-                            className={`px-3 py-1 rounded-full text-xs font-medium border ${teamPeriod === "weekly" ? "bg-primary text-primary-foreground border-primary" : "bg-transparent border-border text-foreground/60"}`}
-                        >
-                            Weekly
-                        </button>
-                        <button
-                            onClick={() => setTeamPeriod("monthly")}
-                            className={`px-3 py-1 rounded-full text-xs font-medium border ${teamPeriod === "monthly" ? "bg-primary text-primary-foreground border-primary" : "bg-transparent border-border text-foreground/60"}`}
-                        >
-                            Monthly
-                        </button>
+                        {([7, 30, 0] as const).map(d => (
+                            <button
+                                key={d}
+                                onClick={() => setTeamDays(d)}
+                                className={`px-3 py-1 rounded-full text-xs font-medium border ${teamDays === d ? "bg-primary text-primary-foreground border-primary" : "bg-transparent border-border text-foreground/60"}`}
+                            >
+                                {d === 7 ? "7 Days" : d === 30 ? "30 Days" : "All Time"}
+                            </button>
+                        ))}
                     </div>
 
                     {isLoading ? (
@@ -137,46 +134,28 @@ export default function AnalyticsPage() {
                                 <div className="bg-card p-6 rounded-3xl border border-border shadow-sm">
                                     <div className="text-foreground/60 text-sm mb-1">Avg Energy</div>
                                     <div className="text-3xl font-bold text-primary">
-                                        {analysis.average_X?.toFixed(1) || "-"}
+                                        {analysis.average_x?.toFixed(1) ?? "-"}
                                     </div>
                                 </div>
                                 <div className="bg-card p-6 rounded-3xl border border-border shadow-sm">
                                     <div className="text-foreground/60 text-sm mb-1">Avg Pleasantness</div>
                                     <div className="text-3xl font-bold text-green-500">
-                                        {analysis.average_Y?.toFixed(1) || "-"}
+                                        {analysis.average_y?.toFixed(1) ?? "-"}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Member Breakdown */}
-                            <div className="bg-card p-6 rounded-3xl border border-border shadow-sm">
-                                <h2 className="text-lg font-bold mb-4">Member Breakdown</h2>
-                                <div className="space-y-4">
-                                    {analysis.member_moods?.map((m: any) => (
-                                        <div key={m.user_id} className="flex justify-between items-center py-2 border-b border-border/50 last:border-0">
-                                            <div>
-                                                <div className="font-medium text-sm">{m.user_name || "Unknown User"}</div>
-                                                <div className="text-xs text-foreground/40">{m.entry_count} entries</div>
-                                            </div>
-                                            <div className="flex gap-3 text-sm">
-                                                <div className="flex flex-col items-end">
-                                                    <span className="text-[10px] text-foreground/40 uppercase">Energy</span>
-                                                    <span className="font-semibold">{m.average_X?.toFixed(1)}</span>
-                                                </div>
-                                                <div className="flex flex-col items-end">
-                                                    <span className="text-[10px] text-foreground/40 uppercase">Pleasant</span>
-                                                    <span className="font-semibold">{m.average_Y?.toFixed(1)}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    {(!analysis.member_moods || analysis.member_moods.length === 0) && (
-                                        <div className="text-center text-foreground/40 py-4 text-sm">
-                                            No member data available for this period.
-                                        </div>
-                                    )}
+                            {/* Top Tags */}
+                            {analysis.top_tags && analysis.top_tags.length > 0 && (
+                                <div className="bg-card p-6 rounded-3xl border border-border shadow-sm">
+                                    <h2 className="text-lg font-bold mb-4">Team Feeling</h2>
+                                    <div className="flex flex-wrap gap-2">
+                                        {analysis.top_tags.map((tag, i) => (
+                                            <span key={i} className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-sm text-primary">{tag}</span>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </>
                     ) : (
                         <div className="text-center text-foreground/40 py-8">

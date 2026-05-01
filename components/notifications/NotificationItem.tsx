@@ -3,7 +3,7 @@
 import React from "react";
 import { Notification } from "@/types/notification";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Check, Trash2, Flower } from "lucide-react";
+import { MoreHorizontal, Check, Trash2, Flower, User } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, isToday, format } from "date-fns";
 
 interface NotificationItemProps {
     notification: Notification;
@@ -20,93 +20,116 @@ interface NotificationItemProps {
     onDelete: (id: string) => void;
 }
 
+function formatTimestamp(timestamp: string): string {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+    if (diffMins < 2) return "Now";
+    if (diffHours < 1) return `${diffMins} mins ago`;
+    if (diffHours === 1) return "1 hr ago";
+    if (diffHours < 24 && isToday(date)) return `${diffHours} hrs ago`;
+    // For yesterday items show time of day
+    return format(date, "h:mm aa").replace("AM", "am").replace("PM", "pm");
+}
+
 export function NotificationItem({ notification, onMarkAsRead, onDelete }: NotificationItemProps) {
-    const isUnread = !notification.isRead;
+    const isUnread = !notification.is_read;
 
     return (
         <div className={cn(
-            "p-4 rounded-2xl mb-3 transition-colors relative group",
-            isUnread ? "bg-white/5 border border-white/10" : "bg-transparent hover:bg-white/5 border border-transparent"
+            "relative px-0 py-4 border-b border-white/5",
+            isUnread ? "border-l-2 border-l-[#E3C804] pl-3" : "pl-0"
         )}>
-            <div className="flex gap-4">
-                {/* Icon / Avatar */}
-                <div className="flex-shrink-0">
-                    <div className={cn(
-                        "w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold",
-                        notification.type === "action" || notification.type === "insight" ? "bg-[#E3C804] text-black" : "bg-white text-black"
-                    )}>
-                        {notification.type === "action" || notification.type === "insight" ? (
-                            <div className="w-6 h-6 bg-black rounded-full" /> // Placeholder for a specific icon or just use avatar
-                        ) : (
-                            notification.user?.avatar || notification.user?.name?.[0] || "S"
-                        )}
+            <div className="flex gap-3 pr-8">
+                {/* Yellow square avatar with person icon — always yellow for all types */}
+                <div className="shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#E3C804] flex items-center justify-center">
+                        <User className="w-5 h-5 text-black" />
                     </div>
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start mb-1">
-                        <h4 className={cn("font-bold text-sm truncate pr-2", isUnread ? "text-white" : "text-white/80")}>
+                    <div className="flex justify-between items-start mb-0.5">
+                        <h4 className={cn(
+                            "font-semibold text-sm truncate pr-2",
+                            isUnread ? "text-white" : "text-white/70"
+                        )}>
                             {notification.title}
                         </h4>
-                        <span className="text-xs text-white/40 whitespace-nowrap">
-                            {formatDistanceToNow(new Date(notification.timestamp), { addSuffix: true })}
+                        <span className="text-xs text-white/40 whitespace-nowrap flex-shrink-0">
+                            {formatTimestamp(notification.created_at)}
                         </span>
                     </div>
 
-                    <p className="text-xs text-white/60 mb-3 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-white/50 mb-3 truncate leading-relaxed">
                         {notification.message}
                     </p>
 
-                    {/* Action Type */}
-                    {notification.type === "action" && notification.metadata?.actionLabel && (
-                        <Link href={notification.metadata.actionUrl || "#"}>
-                            <Button
-                                variant="outline"
-                                className="w-full border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-10 rounded-xl font-medium"
-                            >
-                                {notification.metadata.actionLabel}
-                            </Button>
+                    {/* Action Type — yellow outlined CTA button */}
+                    {notification.type === "action" && notification.metadata?.action_label && (
+                        <Link href={notification.metadata.action_url || "#"}>
+                            <button className="w-full border border-[#E3C804]/50 text-[#E3C804] bg-transparent rounded-xl py-2.5 text-sm font-medium hover:bg-[#E3C804]/5 transition-colors">
+                                {notification.metadata.action_label}
+                            </button>
                         </Link>
                     )}
 
-                    {/* Insight Type */}
-                    {notification.type === "insight" && notification.metadata?.insightData && (
-                        <div className="bg-[#121214] rounded-xl p-3 border border-white/5 flex items-center gap-3">
-                            <Flower className="w-8 h-8 text-[#E3C804]" />
+                    {/* Insight Type — dark inline card */}
+                    {notification.type === "insight" && notification.metadata?.insight && (
+                        <div className="bg-[#1A1A1A] rounded-xl p-3 flex items-center gap-3">
+                            <Flower className="w-10 h-10 text-[#E3C804] shrink-0" />
                             <div>
-                                <div className="text-[10px] text-white/40 uppercase font-bold">Your Mood Today is</div>
-                                <div className="text-sm font-bold text-white">High and Pleasant</div>
-                                <div className="text-[10px] text-white/30 mt-1">Last Updated: 3 hours ago</div>
+                                <div className="text-[10px] text-white/40 uppercase tracking-widest mb-0.5">
+                                    {notification.metadata.insight.label}
+                                </div>
+                                <div className="text-sm font-bold text-white">
+                                    {notification.metadata.insight.mood}
+                                </div>
+                                <div className="text-[10px] text-white/30 mt-0.5">
+                                    Last Updated: {formatDistanceToNow(new Date(notification.metadata.insight.last_updated_at), { addSuffix: true })}
+                                </div>
                             </div>
                         </div>
                     )}
                 </div>
+            </div>
 
-                {/* Context Menu (Visible on Hover or always?) Design shows dots. */}
-                {/* On Mobile it might appear on long press, but web needs trigger. */}
-                {/* Let's show dots only on hover or active on mobile? Or always for clarity. */}
-                <div className="absolute top-4 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full hover:bg-white/20">
-                                <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#25262B] border-white/10 text-white">
-                            {!notification.isRead && (
-                                <DropdownMenuItem onClick={() => onMarkAsRead(notification.id)} className="cursor-pointer hover:bg-white/10">
-                                    <Check className="w-4 h-4 mr-2" />
-                                    Mark as read
-                                </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem onClick={() => onDelete(notification.id)} className="cursor-pointer text-red-400 hover:bg-red-500/10 hover:text-red-400">
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Delete
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
+            {/* Context menu dots — always visible (mobile-first app) */}
+            <div className="absolute top-4 right-0">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 rounded-full hover:bg-white/10 text-white/40 hover:text-white"
+                        >
+                            <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="end"
+                        className="bg-[#1C1C1E] border border-white/10 rounded-xl shadow-xl min-w-[160px] p-1"
+                    >
+                        <DropdownMenuItem
+                            onClick={() => onMarkAsRead(notification.id)}
+                            className="cursor-pointer text-white hover:bg-white/10 rounded-lg flex items-center gap-2 py-2.5 px-3"
+                        >
+                            <Check className="w-4 h-4" />
+                            <span className="text-sm">Mark as read</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={() => onDelete(notification.id)}
+                            className="cursor-pointer text-red-400 hover:bg-red-500/10 hover:text-red-400 rounded-lg flex items-center gap-2 py-2.5 px-3"
+                        >
+                            <Trash2 className="w-4 h-4" />
+                            <span className="text-sm">Delete</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </div>
     );

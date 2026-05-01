@@ -12,5 +12,10 @@ export const resourceService = {
             params: { workspace_id: workspaceId }
         });
         return response.data;
-    }
+    },
+
+    async recordView(id: string): Promise<ApiResponse<null>> {
+        const response = await api.post<ApiResponse<null>>(`/resources/${id}/view`);
+        return response.data;
+    },
 };

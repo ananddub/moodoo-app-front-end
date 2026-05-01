@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, LogOut, ChevronRight, Clock, Users, Smile, User, Bell } from "lucide-react";
+import { X, LogOut, ChevronRight, Home, BarChart3, Users, Smile, User, Bell, HelpCircle, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -26,19 +26,21 @@ export function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
     };
 
     const adminItems = [
-        { icon: Clock, label: "Overview", href: "/dashboard" },
+        { icon: Home, label: "Overview", href: "/dashboard" },
         { icon: Users, label: "Team Hub", href: "/dashboard/team" },
-        { icon: Clock, label: "Analytics", href: "/dashboard/analytics" },
-        { icon: User, label: "Settings", href: "/dashboard/settings" },
+        { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics" },
+        { icon: Settings, label: "Settings", href: "/dashboard/settings" },
         { icon: Smile, label: "Profile", href: "/dashboard/settings" },
         { icon: Bell, label: "Notification", href: "/dashboard/notifications" },
+        { icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" },
     ];
 
     const standardItems = [
-        { icon: Clock, label: "Overview", href: "/dashboard" },
-        { icon: Clock, label: "My History", href: "/dashboard/analytics" },
-        { icon: Smile, label: "Profile", href: "/dashboard/settings" },
+        { icon: Home, label: "Overview", href: "/dashboard" },
+        { icon: BarChart3, label: "My History", href: "/dashboard/analytics" },
+        { icon: User, label: "Profile", href: "/dashboard/settings" },
         { icon: Bell, label: "Notification", href: "/dashboard/notifications" },
+        { icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" },
     ];
 
     const menuItems = isAdmin ? adminItems : standardItems;

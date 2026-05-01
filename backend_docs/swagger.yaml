@@ -58,6 +58,20 @@ definitions:
       successfully:
         type: boolean
     type: object
+  moodo_internal_api_dto.Response-array_moodo_internal_features_support_dto_TicketListItem:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/moodo_internal_features_support_dto.TicketListItem'
+        type: array
+      error: {}
+      message:
+        type: string
+      status:
+        type: string
+      successfully:
+        type: boolean
+    type: object
   moodo_internal_api_dto.Response-array_moodo_internal_features_workspace_dto_InvitationResponse:
     properties:
       data:
@@ -188,6 +202,30 @@ definitions:
     properties:
       data:
         $ref: '#/definitions/moodo_internal_features_subscription_dto.SubscriptionWithPlanResponse'
+      error: {}
+      message:
+        type: string
+      status:
+        type: string
+      successfully:
+        type: boolean
+    type: object
+  moodo_internal_api_dto.Response-moodo_internal_features_support_dto_AttachmentResponse:
+    properties:
+      data:
+        $ref: '#/definitions/moodo_internal_features_support_dto.AttachmentResponse'
+      error: {}
+      message:
+        type: string
+      status:
+        type: string
+      successfully:
+        type: boolean
+    type: object
+  moodo_internal_api_dto.Response-moodo_internal_features_support_dto_TicketResponse:
+    properties:
+      data:
+        $ref: '#/definitions/moodo_internal_features_support_dto.TicketResponse'
       error: {}
       message:
         type: string
@@ -430,9 +468,6 @@ definitions:
         maximum: 10
         minimum: 0
         type: integer
-    required:
-    - x
-    - "y"
     type: object
   moodo_internal_features_plan_dto.CreatePlanRequest:
     properties:
@@ -648,6 +683,109 @@ definitions:
     - rzp_payment_id
     - rzp_signature
     - subscription_id
+    type: object
+  moodo_internal_features_support_dto.AttachmentResponse:
+    properties:
+      content_type:
+        type: string
+      created_at:
+        type: string
+      filename:
+        type: string
+      id:
+        type: string
+      size_bytes:
+        type: integer
+      url:
+        type: string
+    type: object
+  moodo_internal_features_support_dto.CreateTicketRequest:
+    properties:
+      body:
+        type: string
+      priority:
+        type: string
+      subject:
+        type: string
+    required:
+    - body
+    - subject
+    type: object
+  moodo_internal_features_support_dto.MessageResponse:
+    properties:
+      attachments:
+        items:
+          $ref: '#/definitions/moodo_internal_features_support_dto.AttachmentResponse'
+        type: array
+      author_avatar_url:
+        type: string
+      author_name:
+        type: string
+      body:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_support_team:
+        type: boolean
+      ticket_id:
+        type: string
+    type: object
+  moodo_internal_features_support_dto.ReplyRequest:
+    properties:
+      attachment_ids:
+        items:
+          type: string
+        type: array
+      body:
+        type: string
+    required:
+    - body
+    type: object
+  moodo_internal_features_support_dto.TicketListItem:
+    properties:
+      created_at:
+        type: string
+      creator_name:
+        type: string
+      display_id:
+        type: string
+      id:
+        type: string
+      last_activity_at:
+        type: string
+      priority:
+        type: string
+      status:
+        type: string
+      subject:
+        type: string
+    type: object
+  moodo_internal_features_support_dto.TicketResponse:
+    properties:
+      created_at:
+        type: string
+      creator_avatar_url:
+        type: string
+      creator_name:
+        type: string
+      display_id:
+        type: string
+      id:
+        type: string
+      last_activity_at:
+        type: string
+      messages:
+        items:
+          $ref: '#/definitions/moodo_internal_features_support_dto.MessageResponse'
+        type: array
+      priority:
+        type: string
+      status:
+        type: string
+      subject:
+        type: string
     type: object
   moodo_internal_features_users_dto.AvatarURLResponse:
     properties:
@@ -1713,6 +1851,102 @@ paths:
       summary: Get active subscription by workspace ID
       tags:
       - subscriptions
+  /support/attachments:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Attachment file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/moodo_internal_api_dto.Response-moodo_internal_features_support_dto_AttachmentResponse'
+      summary: Upload support attachment
+      tags:
+      - support
+  /support/tickets:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/moodo_internal_api_dto.Response-array_moodo_internal_features_support_dto_TicketListItem'
+      summary: List support tickets
+      tags:
+      - support
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Create Ticket Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/moodo_internal_features_support_dto.CreateTicketRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/moodo_internal_api_dto.Response-moodo_internal_features_support_dto_TicketResponse'
+      summary: Create support ticket
+      tags:
+      - support
+  /support/tickets/{id}:
+    get:
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/moodo_internal_api_dto.Response-moodo_internal_features_support_dto_TicketResponse'
+      summary: Get support ticket
+      tags:
+      - support
+  /support/tickets/{id}/reply:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Reply Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/moodo_internal_features_support_dto.ReplyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/moodo_internal_api_dto.Response-moodo_internal_features_support_dto_TicketResponse'
+      summary: Reply to support ticket
+      tags:
+      - support
   /workspaces:
     get:
       produces:

@@ -28,10 +28,15 @@ api.interceptors.response.use(
     async (error: AxiosError) => {
         const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-        // Do not attempt token refresh for auth endpoints
-        const isAuthEndpoint = originalRequest.url?.includes('/auth/');
+        // Skip refresh only for endpoints that don't have/need an access token
+        const skipRefresh =
+            originalRequest.url?.includes('/auth/refresh') ||
+            originalRequest.url?.includes('/auth/signin') ||
+            originalRequest.url?.includes('/auth/signup') ||
+            originalRequest.url?.includes('/auth/verify') ||
+            originalRequest.url?.includes('/auth/logout');
 
-        if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
+        if (error.response?.status === 401 && !originalRequest._retry && !skipRefresh) {
             originalRequest._retry = true;
             const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null;
 

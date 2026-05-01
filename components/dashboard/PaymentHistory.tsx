@@ -31,6 +31,23 @@ export function PaymentHistory({ subscription, isLoading: parentLoading }: Payme
     const [history, setHistory] = useState<SubscriptionResponse[]>([]);
     const [plansMap, setPlansMap] = useState<Record<number, string>>({});
     const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+    const [invoiceLoading, setInvoiceLoading] = useState<Record<number, boolean>>({});
+    const [invoiceError, setInvoiceError] = useState<Record<number, string>>({});
+
+    const handleDownload = async (subId: number) => {
+        setInvoiceLoading(prev => ({ ...prev, [subId]: true }));
+        setInvoiceError(prev => ({ ...prev, [subId]: '' }));
+        try {
+            const res = await subscriptionService.getInvoiceUrl(subId);
+            if (res.successfully && res.data?.url) {
+                window.open(res.data.url, '_blank');
+            }
+        } catch {
+            setInvoiceError(prev => ({ ...prev, [subId]: 'Invoice unavailable' }));
+        } finally {
+            setInvoiceLoading(prev => ({ ...prev, [subId]: false }));
+        }
+    };
 
     useEffect(() => {
         Promise.all([
@@ -116,10 +133,20 @@ export function PaymentHistory({ subscription, isLoading: parentLoading }: Payme
                                         <p className="text-[9px] text-[#E3C804]/70 mb-2">
                                             Billing Duration: {formatDate(sub.start_date)} - {formatDate(sub.expire_date)}
                                         </p>
-                                        <button className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors">
-                                            <Download className="w-3 h-3" />
-                                            Download Invoice
+                                        <button
+                                            onClick={() => sub.id && handleDownload(sub.id)}
+                                            disabled={!!(sub.id && invoiceLoading[sub.id])}
+                                            className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {sub.id && invoiceLoading[sub.id]
+                                                ? <Loader2 className="w-3 h-3 animate-spin" />
+                                                : <Download className="w-3 h-3" />
+                                            }
+                                            {sub.id && invoiceLoading[sub.id] ? 'Loading…' : 'Download Invoice'}
                                         </button>
+                                        {sub.id && invoiceError[sub.id] && (
+                                            <p className="text-[9px] text-red-400 mt-1">{invoiceError[sub.id]}</p>
+                                        )}
                                     </div>
                                 ))}
                             </div>

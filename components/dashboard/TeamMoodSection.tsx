@@ -13,11 +13,9 @@ interface TeamMoodSectionProps {
 }
 
 export function TeamMoodSection({ data, totalMembers }: TeamMoodSectionProps) {
-    // If no data or member_moods is empty, show empty state or defaults
     const hasData = data && data.total_entries && data.total_entries > 0;
 
-    // Derived Stats
-    const participationCount = data?.member_moods?.length || 0;
+    const participationCount = Math.min(data?.total_entries ?? 0, totalMembers);
     const participationPercentage = totalMembers > 0 ? Math.round((participationCount / totalMembers) * 100) : 0;
 
     return (
@@ -92,25 +90,16 @@ export function TeamMoodSection({ data, totalMembers }: TeamMoodSectionProps) {
                             </div>
                         </div>
 
-                        {/* Member List Preview (Instead of Chart for now) */}
-                        {hasData && data.member_moods && (
+                        {/* Top Tags */}
+                        {hasData && data.top_tags && data.top_tags.length > 0 && (
                             <div className="mt-4">
-                                <div className="text-xs text-foreground/40 mb-2 font-bold uppercase tracking-wider">Contributors</div>
+                                <div className="text-xs text-foreground/40 mb-2 font-bold uppercase tracking-wider">Team Feeling</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {data.member_moods.slice(0, 5).map((member, i) => (
-                                        <div key={i} className="px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs flex items-center gap-2">
-                                            <span>{member.user_name}</span>
-                                            <span className="w-2 h-2 rounded-full" style={{
-                                                backgroundColor: member.average_y! > 5 ? '#E3C804' : '#F04438'
-                                            }} />
-                                            <div className="text-sm font-bold text-white mb-1">
-                                                Pleasantness: {member.average_y?.toFixed(1)} | Energy: {member.average_x?.toFixed(1)}
-                                            </div>
-                                        </div>
+                                    {data.top_tags.map((tag, i) => (
+                                        <span key={i} className="px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs text-white/80">
+                                            {tag}
+                                        </span>
                                     ))}
-                                    {data.member_moods.length > 5 && (
-                                        <span className="text-xs text-foreground/40 py-1">+{data.member_moods.length - 5} more</span>
-                                    )}
                                 </div>
                             </div>
                         )}

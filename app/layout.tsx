@@ -28,7 +28,7 @@ export default function RootLayout({
         <meta name="google-adsense-account" content="ca-pub-1892658106690287" />
       </head>
       <body
-        className={`${manrope.variable} antialiased min-h-screen flex justify-center bg-gray-100 dark:bg-neutral-900 font-sans`}
+        className={`${manrope.variable} antialiased min-h-screen flex justify-center bg-[#121214] font-sans`}
       >
         <SplashScreen />
         <ThemeProvider

@@ -2,6 +2,7 @@ import { api } from '@/lib/api';
 import {
     WorkspaceResponse,
     CreateWorkspaceRequest,
+    UpdateWorkspaceRequest,
     InviteMembersRequest,
     InvitationResponse,
     MemberResponse,
@@ -22,6 +23,11 @@ export const workspaceService = {
 
     async getWorkspace(id: string): Promise<ApiResponse<WorkspaceResponse>> {
         const response = await api.get<ApiResponse<WorkspaceResponse>>(`/workspaces/${id}`);
+        return response.data;
+    },
+
+    async updateWorkspace(id: string, data: UpdateWorkspaceRequest): Promise<ApiResponse<WorkspaceResponse>> {
+        const response = await api.patch<ApiResponse<WorkspaceResponse>>(`/workspaces/${id}`, data);
         return response.data;
     },
 

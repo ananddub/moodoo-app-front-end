@@ -191,7 +191,7 @@ export default function PricingPage() {
                                     setIsActivating(true);
                                     try {
                                         await subscriptionService.createSubscription({
-                                            workspace_id: currentWorkspace!.id,
+                                            workspace_id: currentWorkspace!.id!,
                                             plan_id: selectedPlan.id!,
                                             max_users: currentWorkspace?.stats?.max_users ?? 1,
                                         });

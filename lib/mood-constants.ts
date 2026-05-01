@@ -57,3 +57,22 @@ export interface FlowerStage {
     tipArea: number;
 }
 
+// x = pleasantness (1–10), y = energy (1–10)
+export function getMoodDescription(pleasantness: number, energy: number): string {
+    const p = pleasantness >= 5;
+    const e = energy >= 5;
+    if (p && e) return "Energy is up and the vibe is bright. Momentum is on your side.";
+    if (!p && e) return "Energy is high but tension shows — a push may need a pause.";
+    if (p && !e) return "A quiet, settled clarity. The pace is gentle and centered.";
+    return "Energy feels low and the weight feels heavy. Be kind to yourself today.";
+}
+
+export function getTeamMoodDescription(pleasantness: number, energy: number): string {
+    const p = pleasantness >= 5;
+    const e = energy >= 5;
+    if (p && e) return "Your team is riding strong, positive momentum.";
+    if (!p && e) return "Your team is busy but stretched — consider lightening the load.";
+    if (p && !e) return "A calm, steady rhythm runs through the team.";
+    return "Your team is feeling tired and uneasy. Time for a reset.";
+}
+

@@ -16,28 +16,31 @@ interface ShareResourceModalProps {
 
 export function ShareResourceModal({ isOpen, onClose, moodName, workspaceId }: ShareResourceModalProps) {
     const [step, setStep] = useState(1);
-    const [content, setContent] = useState("");
-
+    const [name, setName] = useState("");
+    const [url, setUrl] = useState("");
+    const [selectedType, setSelectedType] = useState<'music' | 'video' | 'podcast' | 'meme' | 'other'>('other');
     const [isLoading, setIsLoading] = useState(false);
 
     if (!isOpen) return null;
 
     const handleSubmit = async () => {
-        if (!workspaceId || !content.trim()) return;
+        if (!workspaceId || !url.trim()) return;
 
         setIsLoading(true);
         try {
             await resourceService.createResource({
-                name: "Shared Uplift", // Default name
-                type: "misc", // Default type, could be extracted based on icon clicked later
+                name: name.trim() || `${moodName} pick-me-up`,
+                type: selectedType,
                 workspace_id: workspaceId,
-                description: content
+                url: url.trim(),
             });
             setStep(2);
             setTimeout(() => {
                 onClose();
                 setStep(1);
-                setContent("");
+                setName("");
+                setUrl("");
+                setSelectedType('other');
             }, 2000);
         } catch (error) {
             console.error("Failed to share resource", error);
@@ -65,30 +68,47 @@ export function ShareResourceModal({ isOpen, onClose, moodName, workspaceId }: S
                             A few teammates need an uplift — Share a GIF, song, podcast etc.
                         </p>
 
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder={`Title (e.g. "${moodName} pick-me-up")`}
+                            className="w-full bg-[#2A2B2E] rounded-2xl px-4 py-3 mb-3 text-white placeholder:text-white/20 border border-white/5 focus:outline-none focus:border-[#E3C804]/50 transition-colors text-sm"
+                        />
+
                         <div className="relative mb-4">
                             <textarea
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                placeholder="Add GIFs, Music, Videos, Podcasts, Funny Images, Quotes, Memories together, etc."
+                                value={url}
+                                onChange={(e) => setUrl(e.target.value)}
+                                placeholder="Paste a link — music, video, podcast, GIF, meme, etc."
                                 className="w-full h-[150px] bg-[#2A2B2E] rounded-2xl p-4 text-white placeholder:text-white/20 resize-none border border-white/5 focus:outline-none focus:border-[#E3C804]/50 transition-colors"
                             />
 
-                            {/* Action Bar inside textarea */}
+                            {/* Type selector */}
                             <div className="absolute bottom-3 left-3 flex items-center gap-2">
-                                <button className="p-2 rounded-full hover:bg-white/10 transition-colors">
-                                    <ImageIcon className="w-4 h-4 text-white/40" />
+                                <button
+                                    onClick={() => setSelectedType('meme')}
+                                    className={cn("p-2 rounded-full transition-colors", selectedType === 'meme' ? "bg-[#E3C804]/20 text-[#E3C804]" : "hover:bg-white/10 text-white/40")}
+                                >
+                                    <ImageIcon className="w-4 h-4" />
                                 </button>
-                                <button className="p-2 rounded-full hover:bg-white/10 transition-colors">
-                                    <LinkIcon className="w-4 h-4 text-white/40" />
+                                <button
+                                    onClick={() => setSelectedType('other')}
+                                    className={cn("p-2 rounded-full transition-colors", selectedType === 'other' ? "bg-[#E3C804]/20 text-[#E3C804]" : "hover:bg-white/10 text-white/40")}
+                                >
+                                    <LinkIcon className="w-4 h-4" />
                                 </button>
-                                <button className="p-2 rounded-full hover:bg-white/10 transition-colors">
-                                    <Mic className="w-4 h-4 text-white/40" />
+                                <button
+                                    onClick={() => setSelectedType('podcast')}
+                                    className={cn("p-2 rounded-full transition-colors", selectedType === 'podcast' ? "bg-[#E3C804]/20 text-[#E3C804]" : "hover:bg-white/10 text-white/40")}
+                                >
+                                    <Mic className="w-4 h-4" />
                                 </button>
                             </div>
 
                             <button
                                 onClick={handleSubmit}
-                                disabled={!content.trim() || isLoading}
+                                disabled={!url.trim() || isLoading}
                                 className="absolute bottom-3 right-3 p-2 rounded-full bg-[#E3C804] text-black disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#E3C804]/90 transition-all flex items-center justify-center"
                             >
                                 {isLoading ? (

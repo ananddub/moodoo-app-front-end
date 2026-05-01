@@ -1,23 +1,33 @@
-<!-- code-review-graph MCP tools -->
-## MCP Tools: code-review-graph
+# Code Exploration: HARD RULE — Graphs First
 
-**IMPORTANT: This project has a knowledge graph. ALWAYS use the
-code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
-the codebase.** The graph is faster, cheaper (fewer tokens), and gives
-you structural context (callers, dependents, test coverage) that file
-scanning cannot.
+**This project has TWO knowledge graphs and you MUST use them BEFORE any manual file search. Zero exceptions for "I think the graph won't help" — try first, fall back only after trying.**
 
-### When to use graph tools FIRST
+- **graphify** — `graphify-out/` directory + `graphify` CLI via Bash
+- **code-review-graph** — `mcp__code-review-graph__*` MCP tools
 
-- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
-- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
-- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
-- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
-- **Architecture questions**: `get_architecture_overview` + `list_communities`
+## Forbidden by default for ANY exploration
 
-Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
+`find`, `grep`, `rg`, `fd`, `ls`-to-discover, `Glob`, `Grep`, `Read`-to-discover-what-exists, Bash-piped searches. Allowed only when:
 
-### Key Tools
+1. The user explicitly authorizes it ("just grep it", "use find", "skip the graph"), OR
+2. Graph tools were ACTUALLY tried for this question and returned no useful signal, OR
+3. You already have a known file path from the graph and just need to Read it.
+
+**This applies to NON-CODE files too** — CSS, configs, JSON, docs, env files, anything in the repo. Do NOT pre-decide "the graph doesn't index CSS, so I'll just `find` it." That rationalization is the exact failure mode this rule prevents. Try the graph first; fall back only after it actually fails for this specific question.
+
+## Default workflow for ANY exploration
+
+In ONE message, fire BOTH in parallel:
+
+- **graphify**: Read `graphify-out/GRAPH_REPORT.md` (or `graphify-out/wiki/index.md` if it exists), OR run `graphify query "..."` / `graphify explain "..."` / `graphify path "A" "B"` via Bash
+- **code-review-graph**: Call `mcp__code-review-graph__semantic_search_nodes` or `query_graph` with relevant keywords
+
+## Discovering vs. Reading
+
+- **Reading** a file at a known path → use Read directly. Fine.
+- **Discovering** what files/symbols exist or where to look → graphs first, always.
+
+## Tool reference (code-review-graph)
 
 | Tool | Use when |
 |------|----------|
@@ -30,9 +40,6 @@ Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
 | `get_architecture_overview` | Understanding high-level codebase structure |
 | `refactor_tool` | Planning renames, finding dead code |
 
-### Workflow
+## After modifying files
 
-1. The graph auto-updates on file changes (via hooks).
-2. Use `detect_changes` for code review.
-3. Use `get_affected_flows` to understand impact.
-4. Use `query_graph` pattern="tests_for" to check coverage.
+Run `graphify update .` to keep graphify current (AST-only, no API cost). The code-review-graph MCP auto-updates via hooks.

@@ -86,11 +86,17 @@ export interface WorkspaceResponse {
     slug?: string;
     description?: string;
     logo_url?: string;
+    employee_range?: string;
     is_active?: boolean;
     role?: string; // "admin" or "member"
     stats?: WorkspaceStats;
     created_at?: string;
     updated_at?: string;
+}
+
+export interface UpdateWorkspaceRequest {
+    name?: string;
+    employee_range?: string;
 }
 
 export interface InvitationResponse {
@@ -119,6 +125,7 @@ export interface MemberResponse {
 export interface SubmitMoodRequest {
     x: number;
     y: number;
+    tags?: string[];
 }
 
 export interface MoodResponse {
@@ -126,28 +133,58 @@ export interface MoodResponse {
     mood_name?: string;
     x?: number;
     y?: number;
+    tags?: string[];
     created_at?: string;
 }
 
-export interface MemberMoodSummary {
-    user_id?: string;
-    user_name?: string;
-    mood_name?: string;
-    average_x?: number;
-    average_y?: number;
-    entry_count?: number;
+export interface DailyBreakdownEntry {
+    date: string;
+    day: string;
+    average_x: number | null;
+    average_y: number | null;
+    entry_count: number;
+}
+
+export interface MoodHistoryBreakdown {
+    daily_breakdown: DailyBreakdownEntry[];
 }
 
 export interface MoodAnalysis {
-    period?: string; // "weekly" or "monthly"
+    period?: string;
     start_date?: string;
     end_date?: string;
     total_entries?: number;
     average_x?: number;
     average_y?: number;
     mood_name?: string;
+    top_tags?: string[];
     distribution?: Record<string, number>;
-    member_moods?: MemberMoodSummary[];
+    daily_breakdown?: DailyBreakdownEntry[];
+}
+
+export interface MoodSnapshot {
+    mood_name: string;
+    x: number;
+    y: number;
+}
+
+export interface ReflectionResponse {
+    id: string;
+    body: string;
+    workspace_id: string;
+    mood_snapshot: MoodSnapshot | null;
+    created_at: string;
+}
+
+export interface ListReflectionsResponse {
+    reflections: ReflectionResponse[];
+    total: number;
+    has_more: boolean;
+}
+
+export interface CreateReflectionRequest {
+    body: string;
+    workspace_id: string;
 }
 
 export interface ProfileResponse {
@@ -169,6 +206,28 @@ export interface UpdateProfileRequest {
 
 export interface AvatarURLResponse {
     url?: string;
+}
+
+export interface UserStatsResponse {
+    checkin_count: number;
+    shared_resource_count: number;
+    consumed_resource_count: number;
+}
+
+export interface InvoiceResponse {
+    url: string;
+    filename?: string;
+    expires_in?: number;
+}
+
+export interface InvoiceReceiptResponse {
+    subscription_id: number;
+    plan_name: string;
+    amount_paise: number;
+    currency: string;
+    status: string;
+    paid_at: string;
+    rzp_payment_id?: string;
 }
 
 export interface UploadURLResponse {
@@ -257,5 +316,67 @@ export interface ResourceResponse {
     workspace_id: string;
     description?: string;
     url?: string;
+    created_by?: string;
     created_at?: string;
+    updated_at?: string;
+}
+
+// ─── Support Tickets ──────────────────────────────────────────────────────────
+
+export type TicketStatus = 'open' | 'closed' | 'in_progress';
+export type TicketPriority = 'low' | 'medium' | 'high';
+
+export interface TicketAttachment {
+    id: string;
+    filename: string;
+    url: string;
+    size_bytes: number;
+    content_type: string;
+    created_at: string;
+}
+
+export interface TicketMessage {
+    id: string;
+    ticket_id: string;
+    author_name: string;
+    author_avatar_url?: string;
+    is_support_team: boolean;
+    body: string;
+    attachments: TicketAttachment[];
+    created_at: string;
+}
+
+export interface TicketResponse {
+    id: string;
+    display_id: string;
+    subject: string;
+    status: TicketStatus;
+    priority: TicketPriority;
+    creator_name: string;
+    creator_avatar_url?: string;
+    last_activity_at: string;
+    created_at: string;
+    messages: TicketMessage[];
+}
+
+export interface TicketListItem {
+    id: string;
+    display_id: string;
+    subject: string;
+    status: TicketStatus;
+    priority: TicketPriority;
+    creator_name: string;
+    last_activity_at: string;
+    created_at: string;
+}
+
+export interface CreateTicketRequest {
+    subject: string;
+    body: string;
+    priority?: TicketPriority;
+}
+
+export interface ReplyToTicketRequest {
+    body: string;
+    attachment_ids?: string[];
 }

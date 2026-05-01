@@ -6,6 +6,7 @@ import {
     SubscriptionWithPlanResponse,
     SubscriptionStatusResponse,
     VerifyPaymentRequest,
+    InvoiceResponse,
 } from '@/types/api';
 
 export const subscriptionService = {
@@ -46,6 +47,11 @@ export const subscriptionService = {
 
     async cancelSubscription(id: number): Promise<ApiResponse<SubscriptionResponse>> {
         const response = await api.post<ApiResponse<SubscriptionResponse>>(`/subscriptions/${id}/cancel`);
+        return response.data;
+    },
+
+    async getInvoiceUrl(id: number): Promise<ApiResponse<InvoiceResponse>> {
+        const response = await api.get<ApiResponse<InvoiceResponse>>(`/subscriptions/${id}/invoice`);
         return response.data;
     },
 };

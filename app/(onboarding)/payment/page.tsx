@@ -100,7 +100,11 @@ function PaymentPageContent() {
             if (!loaded) throw new Error("Payment gateway could not be loaded. Check your internet connection.");
 
             // Step 3: Init Razorpay Custom Checkout (no popup)
-            const rzp = new (window as any).Razorpay({ key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID });
+            const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+            if (!razorpayKey) {
+                throw new Error("Payment is not configured — missing NEXT_PUBLIC_RAZORPAY_KEY_ID. Contact support.");
+            }
+            const rzp = new (window as any).Razorpay({ key: razorpayKey });
 
             // Step 4: Listen for result BEFORE calling createPayment
             rzp.on("payment.success", async (response: {

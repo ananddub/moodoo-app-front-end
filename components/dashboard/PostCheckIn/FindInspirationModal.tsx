@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { X, Music, Video, Mic, Smile, MoreHorizontal } from "lucide-react";
+import { X, Music, Video, Mic, Smile, MoreHorizontal, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { resourceService } from '@/services/resources';
 import { ResourceResponse } from '@/types/api';
@@ -21,6 +21,14 @@ const CATEGORIES = [
     { id: 'other', label: 'Other', icon: MoreHorizontal },
 ];
 
+const TYPE_ICON: Record<string, LucideIcon> = {
+    music: Music,
+    video: Video,
+    podcast: Mic,
+    meme: Smile,
+    other: MoreHorizontal,
+};
+
 export function FindInspirationModal({ isOpen, onClose, workspaceId }: FindInspirationModalProps) {
     const [activeCategory, setActiveCategory] = useState('all');
     const [resources, setResources] = useState<ResourceResponse[]>([]);
@@ -31,11 +39,15 @@ export function FindInspirationModal({ isOpen, onClose, workspaceId }: FindInspi
             setIsLoading(true);
             resourceService.getResources(workspaceId)
                 .then(res => {
+                    console.log('[FindInspiration] API response:', res);
                     if (res.successfully && res.data) {
+                        console.log('[FindInspiration] Resources loaded:', res.data.map(r => ({ id: r.id, name: r.name, url: r.url, type: r.type })));
                         setResources(res.data);
+                    } else {
+                        console.warn('[FindInspiration] No data returned:', res);
                     }
                 })
-                .catch(err => console.error("Failed to fetch resources", err))
+                .catch(err => console.error("[FindInspiration] Failed to fetch resources", err))
                 .finally(() => setIsLoading(false));
         }
     }, [isOpen, workspaceId]);
@@ -98,21 +110,39 @@ export function FindInspirationModal({ isOpen, onClose, workspaceId }: FindInspi
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-4">
-                            {filteredResources.map(res => (
-                                <div key={res.id} className="group cursor-pointer">
-                                    <div className="aspect-[4/3] rounded-xl mb-2 relative overflow-hidden bg-[#151515] flex flex-col items-center justify-center border border-white/5">
-                                        {/* Dots Pattern Placeholder */}
-                                        <div className="grid grid-cols-4 gap-3">
-                                            {Array.from({ length: 12 }).map((_, i) => (
-                                                <div key={i} className="w-1.5 h-1.5 bg-white rounded-sm" />
-                                            ))}
+                            {filteredResources.map(res => {
+                                const Icon = TYPE_ICON[res.type?.toLowerCase()] ?? MoreHorizontal;
+                                return (
+                                    <a
+                                        key={res.id}
+                                        href={res.url || undefined}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => {
+                                            resourceService.recordView(res.id).catch(() => {});
+                                            if (!res.url) {
+                                                console.warn('[FindInspiration] Resource has no URL:', res);
+                                            }
+                                        }}
+                                        className={cn("group block", res.url ? "cursor-pointer" : "cursor-not-allowed opacity-60")}
+                                    >
+                                        <div className={cn(
+                                            "aspect-4/3 rounded-xl mb-2 relative overflow-hidden bg-[#151515] flex items-center justify-center border transition-colors",
+                                            res.url ? "border-white/5 group-hover:border-[#E3C804]/40" : "border-red-500/30"
+                                        )}>
+                                            <Icon className="w-10 h-10 text-white/60 group-hover:text-[#E3C804] transition-colors" />
+                                            {!res.url && (
+                                                <span className="absolute bottom-1.5 left-1.5 text-[9px] bg-red-500/70 text-white px-1.5 py-0.5 rounded font-medium">
+                                                    No link
+                                                </span>
+                                            )}
                                         </div>
-                                    </div>
-                                    <div className="text-xs font-medium text-white/90 line-clamp-2 leading-relaxed">
-                                        {res.name}
-                                    </div>
-                                </div>
-                            ))}
+                                        <div className="text-xs font-medium text-white/90 line-clamp-2 leading-relaxed">
+                                            {res.name}
+                                        </div>
+                                    </a>
+                                );
+                            })}
                         </div>
                     )}
                 </div>

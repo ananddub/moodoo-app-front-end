@@ -36,7 +36,7 @@ export default function HubCreatePage() {
                         const emails = JSON.parse(pendingInvitesStr);
                         if (emails.length > 0) {
                             const wsRes = await workspaceService.listWorkspaces();
-                            if (wsRes.successfully && wsRes.data?.length > 0) {
+                            if (wsRes.successfully && wsRes.data && wsRes.data.length > 0) {
                                 const newWs = wsRes.data.find((w: any) => w.name === hubName) || wsRes.data[0];
                                 if (newWs?.id) {
                                     await workspaceService.inviteMembers(newWs.id, { emails });

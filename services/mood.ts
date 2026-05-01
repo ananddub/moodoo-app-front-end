@@ -12,13 +12,17 @@ export const moodService = {
         return response.data;
     },
 
-    async getMonthlyAnalysis(workspaceId: string): Promise<ApiResponse<MoodAnalysis>> {
-        const response = await api.get<ApiResponse<MoodAnalysis>>(`/workspaces/${workspaceId}/mood/analysis/monthly`);
+    async getTeamAnalysis(workspaceId: string, days: number): Promise<ApiResponse<MoodAnalysis>> {
+        const response = await api.get<ApiResponse<MoodAnalysis>>(`/workspaces/${workspaceId}/mood/analysis`, {
+            params: { days },
+        });
         return response.data;
     },
 
-    async getWeeklyAnalysis(workspaceId: string): Promise<ApiResponse<MoodAnalysis>> {
-        const response = await api.get<ApiResponse<MoodAnalysis>>(`/workspaces/${workspaceId}/mood/analysis/weekly`);
+    async getMyAnalysis(workspaceId: string, days: number): Promise<ApiResponse<MoodAnalysis>> {
+        const response = await api.get<ApiResponse<MoodAnalysis>>(`/workspaces/${workspaceId}/mood/me/analysis`, {
+            params: { days },
+        });
         return response.data;
     },
 
@@ -27,5 +31,5 @@ export const moodService = {
             params: { limit }
         });
         return response.data;
-    }
+    },
 };

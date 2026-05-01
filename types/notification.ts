@@ -1,23 +1,27 @@
 export type NotificationType = "info" | "action" | "insight";
 
+export interface NotificationUser {
+    name: string;
+    avatar_url?: string | null;
+}
+
+export interface NotificationMetadata {
+    action_label?: string;
+    action_url?: string;
+    insight?: {
+        label: string;
+        mood: string;
+        last_updated_at: string;
+    };
+}
+
 export interface Notification {
     id: string;
     type: NotificationType;
     title: string;
     message: string;
-    timestamp: string; // ISO string
-    isRead: boolean;
-    metadata?: {
-        actionLabel?: string;
-        actionUrl?: string;
-        insightData?: {
-            mood?: string;
-            value?: string;
-            trend?: "up" | "down" | "stable";
-        };
-    };
-    user?: {
-        name: string;
-        avatar?: string;
-    };
+    is_read: boolean;
+    created_at: string;
+    user?: NotificationUser | null;
+    metadata?: NotificationMetadata | null;
 }

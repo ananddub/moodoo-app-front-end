@@ -57,7 +57,7 @@ export default function TeamPage() {
         try {
             const [membersRes, moodRes] = await Promise.all([
                 workspaceService.listMembers(workspaceId),
-                moodService.getWeeklyAnalysis(workspaceId)
+                moodService.getTeamAnalysis(workspaceId, 7)
             ]);
             if (membersRes.successfully && membersRes.data) setMembers(membersRes.data);
             if (moodRes.successfully && moodRes.data) setTeamMood(moodRes.data);
@@ -77,10 +77,6 @@ export default function TeamPage() {
             console.error("Failed to remove member", error);
             alert("Failed to remove member");
         }
-    };
-
-    const getMemberMood = (memberId: string) => {
-        return teamMood?.member_moods?.find(m => m.user_id === memberId);
     };
 
     return (
@@ -125,39 +121,22 @@ export default function TeamPage() {
                     ) : (
                         <div className="divide-y divide-border">
                             {members.map((member) => {
-                                const mood = getMemberMood(member.id);
                                 return (
                                     <div key={member.id} className="p-4 flex items-center justify-between hover:bg-foreground/5 transition-colors">
                                         <div className="flex items-center gap-4">
-                                            <div className="relative">
-                                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-                                                    {member.avatar_url ? (
-                                                        <Image
-                                                            src={member.avatar_url}
-                                                            alt={member.name || "User"}
-                                                            width={40}
-                                                            height={40}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <span className="text-primary font-bold">
-                                                            {(member.name || member.email || "U")[0].toUpperCase()}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                {/* Mood Indicator Badge */}
-                                                {mood && (
-                                                    <div
-                                                        className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-background flex items-center justify-center"
-                                                        style={{ backgroundColor: mood.average_y! > 5 ? '#E3C804' : '#304767' }} // Yellow if high pleasantness, Dark Blue if low
-                                                        title={`Mood: ${mood.mood_name || 'Unknown'}`}
-                                                    >
-                                                        {mood.average_y! > 5 ? (
-                                                            <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                                                        ) : (
-                                                            <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
-                                                        )}
-                                                    </div>
+                                            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+                                                {member.avatar_url ? (
+                                                    <Image
+                                                        src={member.avatar_url}
+                                                        alt={member.name || "User"}
+                                                        width={40}
+                                                        height={40}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="text-primary font-bold">
+                                                        {(member.name || member.email || "U")[0].toUpperCase()}
+                                                    </span>
                                                 )}
                                             </div>
 
@@ -167,11 +146,6 @@ export default function TeamPage() {
                                                         {member.name}
                                                         {member.id === user?.id && <span className="ml-2 text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">You</span>}
                                                     </div>
-                                                    {mood && (
-                                                        <span className="text-[10px] text-foreground/50 bg-foreground/5 px-2 py-0.5 rounded-full uppercase tracking-wide font-bold">
-                                                            {mood.mood_name || "Neutral"}
-                                                        </span>
-                                                    )}
                                                 </div>
                                                 <div className="text-xs text-foreground/60">{member.email}</div>
                                             </div>

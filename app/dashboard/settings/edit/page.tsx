@@ -2,7 +2,7 @@
 import React, { useState, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Camera, Lock, Loader2 } from "lucide-react";
+import { ChevronLeft, PlusCircle, Lock, Loader2, User, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,6 @@ export default function EditProfilePage() {
         name: user?.name || "",
         preferred_name: user?.preferred_name || "",
         email: user?.email || "",
-        bio: user?.bio || "",
     });
 
     const handleSave = async () => {
@@ -29,7 +28,6 @@ export default function EditProfilePage() {
             const res = await userService.updateProfile({
                 name: formData.name,
                 preferred_name: formData.preferred_name,
-                bio: formData.bio,
             });
 
             if (res.successfully) {
@@ -78,109 +76,110 @@ export default function EditProfilePage() {
         }
     };
 
-    return (
-        <div className="min-h-screen bg-[#121214] text-white flex justify-center">
-            <div className="w-full max-w-md bg-[#121214] flex flex-col min-h-screen relative shadow-2xl">
+    const isSaveEnabled = formData.name.trim().length > 0 && !isLoading && !isAvatarLoading;
 
-                {/* Header */}
-                <div className="p-6 flex items-center justify-between border-b border-white/5">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-white/10 text-white">
-                        <ChevronLeft className="w-6 h-6" />
-                    </Button>
-                    <span className="font-bold text-lg">Edit Profile</span>
-                    <div className="w-10" /> {/* Spacer */}
+    return (
+        <div className="min-h-screen bg-black text-white flex flex-col">
+            {/* Header */}
+            <div className="px-4 pt-6 pb-3 flex items-center justify-between border-b border-white/5">
+                <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-white/10 text-white">
+                    <ChevronLeft className="w-6 h-6" />
+                </Button>
+                <span className="font-bold text-base">Workspace Information</span>
+                <div className="w-10" />
+            </div>
+
+            <div className="flex-1 p-6 flex flex-col">
+
+                {/* Avatar Upload */}
+                <div className="flex flex-col items-center mb-10">
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept="image/*"
+                        className="hidden"
+                    />
+                    <div
+                        className="relative group cursor-pointer"
+                        onClick={handleAvatarClick}
+                    >
+                        <div className="w-32 h-32 rounded-2xl bg-[#E3C804] flex items-center justify-center overflow-hidden">
+                            {isAvatarLoading ? (
+                                <Loader2 className="w-10 h-10 text-black animate-spin" />
+                            ) : user?.avatar_url ? (
+                                <img src={user.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                            ) : (
+                                <User className="w-16 h-16 text-white opacity-80" />
+                            )}
+                        </div>
+                        {/* PlusCircle Overlay */}
+                        <div className="absolute -bottom-2 -right-2 bg-[#25262B] border-4 border-black rounded-full p-2">
+                            <PlusCircle className="w-4 h-4 text-white" />
+                        </div>
+                    </div>
+                    <span className="text-sm text-white/60 mt-4">Change Photo</span>
                 </div>
 
-                <div className="flex-1 p-6 flex flex-col">
-
-                    {/* Avatar Upload */}
-                    <div className="flex flex-col items-center mb-10">
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="image/*"
-                            className="hidden"
-                        />
-                        <div
-                            className="relative group cursor-pointer"
-                            onClick={handleAvatarClick}
-                        >
-                            <div className="w-32 h-32 rounded-2xl bg-[#E3C804] flex items-center justify-center text-4xl text-black font-bold overflow-hidden">
-                                {isAvatarLoading ? (
-                                    <Loader2 className="w-10 h-10 animate-spin" />
-                                ) : user?.avatar_url ? (
-                                    <img src={user.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                                ) : (
-                                    user?.name?.[0] || "U"
-                                )}
-                            </div>
-                            {/* Camera Icon Overlay */}
-                            <div className="absolute -bottom-2 -right-2 bg-[#25262B] border-4 border-[#121214] rounded-full p-2">
-                                <Camera className="w-4 h-4 text-white" />
-                            </div>
-                        </div>
-                        <span className="text-sm text-white/60 mt-3">Change Photo</span>
-                    </div>
-
-                    {/* Form Fields */}
-                    <div className="space-y-6 flex-1">
-                        <div className="space-y-2">
-                            <Label className="text-white/60 text-xs">Full Name</Label>
+                {/* Form Fields */}
+                <div className="space-y-6 flex-1">
+                    <div className="space-y-2">
+                        <Label className="text-white/60 text-xs font-semibold">Full Name</Label>
+                        <div className="relative">
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
                             <Input
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="bg-[#2A2B2E] border-white/5 text-white h-12 rounded-xl focus:ring-[#E3C804]/50"
+                                className="bg-[#1A1B1E] border border-white/5 text-white h-12 rounded-xl focus:ring-[#E3C804]/50 pl-10"
                                 placeholder="Add Fullname"
                             />
                         </div>
+                    </div>
 
-                        <div className="space-y-2">
-                            <Label className="text-white/60 text-xs">Preferred Name</Label>
+                    <div className="space-y-2">
+                        <Label className="text-white/60 text-xs font-semibold">Preferred Name</Label>
+                        <div className="relative">
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
                             <Input
                                 value={formData.preferred_name}
                                 onChange={(e) => setFormData({ ...formData, preferred_name: e.target.value })}
-                                className="bg-[#2A2B2E] border-white/5 text-white h-12 rounded-xl focus:ring-[#E3C804]/50"
+                                className="bg-[#1A1B1E] border border-white/5 text-white h-12 rounded-xl focus:ring-[#E3C804]/50 pl-10"
                                 placeholder="Add Preferred Name"
                             />
                         </div>
+                    </div>
 
-                        <div className="space-y-2">
-                            <Label className="text-white/60 text-xs">Bio</Label>
-                            <Input
-                                value={formData.bio}
-                                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                className="bg-[#2A2B2E] border-white/5 text-white h-12 rounded-xl focus:ring-[#E3C804]/50"
-                                placeholder="Tell us about yourself"
-                            />
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                            <Label className="text-white/60 text-xs font-semibold">Email Address</Label>
+                            <Lock className="w-3 h-3 text-white/40" />
                         </div>
-
-                        <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                                <Label className="text-white/60 text-xs">Email Address</Label>
-                                <Lock className="w-3 h-3 text-white/40" />
-                            </div>
+                        <div className="relative">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
                             <Input
                                 value={formData.email}
                                 disabled
-                                className="bg-[#1A1B1E] border-white/5 text-white/40 h-12 rounded-xl cursor-not-allowed"
+                                className="bg-[#1A1B1E] border border-white/5 text-white/40 h-12 rounded-xl cursor-not-allowed pl-10"
                             />
                         </div>
                     </div>
-
-                    {/* Submit Button */}
-                    <div className="mt-8">
-                        <Button
-                            onClick={handleSave}
-                            disabled={isLoading || isAvatarLoading}
-                            className="w-full bg-[#E3C804] text-black font-bold h-12 rounded-xl hover:bg-[#E3C804]/90 transition-all text-base"
-                        >
-                            {isLoading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                            Save Update
-                        </Button>
-                    </div>
-
                 </div>
+
+                {/* Submit Button */}
+                <div className="mt-8">
+                    <button
+                        onClick={isSaveEnabled ? handleSave : undefined}
+                        disabled={!isSaveEnabled}
+                        className={`w-full h-14 rounded-2xl font-black uppercase tracking-widest text-sm transition-all ${
+                            isSaveEnabled
+                                ? "bg-[#E3C804] text-black"
+                                : "bg-[#2A2B2E] text-white/30 cursor-not-allowed"
+                        }`}
+                    >
+                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Save Update"}
+                    </button>
+                </div>
+
             </div>
         </div>
     );

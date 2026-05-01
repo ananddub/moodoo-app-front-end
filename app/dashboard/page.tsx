@@ -54,7 +54,7 @@ export default function DashboardPage() {
 
         // Load Team Analysis + Subscription (Admin Only)
         if (isAdmin) {
-            moodService.getWeeklyAnalysis(currentWorkspace.id)
+            moodService.getTeamAnalysis(currentWorkspace.id, 7)
                 .then(res => {
                     if (res.successfully && res.data) {
                         setMoodAnalysis(res.data);
@@ -113,8 +113,8 @@ export default function DashboardPage() {
         try {
             await moodService.submitMood(currentWorkspace.id, {
                 x: Math.round(currentMood.x),
-                y: Math.round(currentMood.y)
-                // TODO: Backend does not accept tags yet
+                y: Math.round(currentMood.y),
+                tags,
             });
             // Move to Actions step
             setCheckInStep("actions");
@@ -364,6 +364,13 @@ export default function DashboardPage() {
                             <TeamMoodDetails
                                 data={moodAnalysis}
                                 totalMembers={currentWorkspace?.stats?.total_members || 0}
+                                onTimeRangeChange={days => {
+                                    if (currentWorkspace?.id) {
+                                        moodService.getTeamAnalysis(currentWorkspace.id, days)
+                                            .then(res => { if (res.successfully && res.data) setMoodAnalysis(res.data); })
+                                            .catch(err => console.error('Failed to reload team mood', err));
+                                    }
+                                }}
                             />
                         )}
 
