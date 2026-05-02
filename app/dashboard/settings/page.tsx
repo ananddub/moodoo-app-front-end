@@ -23,6 +23,7 @@ import { workspaceService } from "@/services/workspace";
 import { reflectionService } from "@/services/reflections";
 import { ReflectionResponse, UpdateWorkspaceRequest } from "@/types/api";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { FLAGS } from "@/lib/feature-flags";
 
 const REFLECTIONS_PER_PAGE = 20;
 
@@ -215,6 +216,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Workspace Form */}
+                {FLAGS.workspaceUpdate && (
                 <div className="px-6 space-y-5 pb-10">
                     {/* Name of Workspace */}
                     <div>
@@ -271,6 +273,7 @@ export default function ProfilePage() {
                         {isSavingWorkspace ? "Saving..." : workspaceSavedOk ? "Saved ✓" : "Save Update"}
                     </button>
                 </div>
+                )}
             </div>
         );
     }
@@ -331,6 +334,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Reflections Section */}
+            {FLAGS.reflections && (
             <div className="flex-1 px-6 pb-10">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold text-white text-lg">Your Reflections</h3>
@@ -414,6 +418,7 @@ export default function ProfilePage() {
                     </div>
                 )}
             </div>
+            )}
         </div>
     );
 }

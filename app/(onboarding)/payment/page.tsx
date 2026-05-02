@@ -2,12 +2,13 @@
 
 import { ArrowLeft, CreditCard, Landmark, Loader2, MapPin, Calendar, KeyRound, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, notFound } from "next/navigation";
 import { useState, Suspense } from "react";
 import { subscriptionService } from "@/services/subscriptions";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { FLAGS } from "@/lib/feature-flags";
 
 const BANKS = [
     { code: "HDFC", name: "HDFC Bank" },
@@ -33,6 +34,7 @@ function loadRazorpayScript(): Promise<boolean> {
 type PaymentMethod = "card" | "googlepay" | "bank";
 
 function PaymentPageContent() {
+    if (!FLAGS.payment) notFound();
     const router = useRouter();
     const searchParams = useSearchParams();
     const { currentWorkspace } = useWorkspace();

@@ -6,6 +6,7 @@ import { Download, Loader2 } from "lucide-react";
 import { subscriptionService } from "@/services/subscriptions";
 import { planService } from "@/services/plans";
 import { SubscriptionWithPlanResponse, SubscriptionResponse, PlanResponse } from "@/types/api";
+import { FLAGS } from "@/lib/feature-flags";
 
 function formatDate(dateStr?: string): string {
     if (!dateStr) return '—';
@@ -133,19 +134,23 @@ export function PaymentHistory({ subscription, isLoading: parentLoading }: Payme
                                         <p className="text-[9px] text-[#E3C804]/70 mb-2">
                                             Billing Duration: {formatDate(sub.start_date)} - {formatDate(sub.expire_date)}
                                         </p>
-                                        <button
-                                            onClick={() => sub.id && handleDownload(sub.id)}
-                                            disabled={!!(sub.id && invoiceLoading[sub.id])}
-                                            className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {sub.id && invoiceLoading[sub.id]
-                                                ? <Loader2 className="w-3 h-3 animate-spin" />
-                                                : <Download className="w-3 h-3" />
-                                            }
-                                            {sub.id && invoiceLoading[sub.id] ? 'Loading…' : 'Download Invoice'}
-                                        </button>
-                                        {sub.id && invoiceError[sub.id] && (
-                                            <p className="text-[9px] text-red-400 mt-1">{invoiceError[sub.id]}</p>
+                                        {FLAGS.invoiceDownload && (
+                                            <>
+                                                <button
+                                                    onClick={() => sub.id && handleDownload(sub.id)}
+                                                    disabled={!!(sub.id && invoiceLoading[sub.id])}
+                                                    className="flex items-center gap-1.5 text-[#E3C804] text-[10px] font-semibold hover:text-[#E3C804]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                >
+                                                    {sub.id && invoiceLoading[sub.id]
+                                                        ? <Loader2 className="w-3 h-3 animate-spin" />
+                                                        : <Download className="w-3 h-3" />
+                                                    }
+                                                    {sub.id && invoiceLoading[sub.id] ? 'Loading…' : 'Download Invoice'}
+                                                </button>
+                                                {sub.id && invoiceError[sub.id] && (
+                                                    <p className="text-[9px] text-red-400 mt-1">{invoiceError[sub.id]}</p>
+                                                )}
+                                            </>
                                         )}
                                     </div>
                                 ))}

@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, notFound } from "next/navigation";
 import { ChevronLeft, Search, SlidersHorizontal, Plus } from "lucide-react";
 import { supportService } from "@/services/support";
 import { TicketListItem, TicketStatus } from "@/types/api";
 import { CreateTicketModal } from "@/components/dashboard/Support/CreateTicketModal";
+import { FLAGS } from "@/lib/feature-flags";
 
 function formatDate(iso: string) {
     const d = new Date(iso);
@@ -42,6 +43,7 @@ const FILTER_OPTIONS: { label: string; value: TicketStatus | "all" }[] = [
 ];
 
 export default function SupportPage() {
+    if (!FLAGS.support) notFound();
     const router = useRouter();
     const [tickets, setTickets] = useState<TicketListItem[]>([]);
     const [loading, setLoading] = useState(true);

@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, notFound } from "next/navigation";
 import { ChevronLeft, Clock, Paperclip, Send, X } from "lucide-react";
 import { supportService } from "@/services/support";
 import { TicketResponse, TicketStatus, TicketPriority, TicketAttachment } from "@/types/api";
+import { FLAGS } from "@/lib/feature-flags";
 
 function formatDateTime(iso: string) {
     const d = new Date(iso);
@@ -99,6 +100,7 @@ function AttachmentBubble({ attachment, onPreview }: { attachment: TicketAttachm
 }
 
 export default function TicketDetailPage() {
+    if (!FLAGS.support) notFound();
     const router = useRouter();
     const params = useParams<{ id: string }>();
     const [ticket, setTicket] = useState<TicketResponse | null>(null);

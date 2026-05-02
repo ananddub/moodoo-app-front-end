@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { usePathname } from "next/navigation";
+import { FLAGS } from "@/lib/feature-flags";
 
 interface NavigationMenuProps {
     isOpen: boolean;
@@ -27,20 +28,20 @@ export function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
 
     const adminItems = [
         { icon: Home, label: "Overview", href: "/dashboard" },
-        { icon: Users, label: "Team Hub", href: "/dashboard/team" },
-        { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics" },
+        ...(FLAGS.team ? [{ icon: Users, label: "Team Hub", href: "/dashboard/team" }] : []),
+        ...(FLAGS.analytics ? [{ icon: BarChart3, label: "Analytics", href: "/dashboard/analytics" }] : []),
         { icon: Settings, label: "Settings", href: "/dashboard/settings" },
         { icon: Smile, label: "Profile", href: "/dashboard/settings" },
-        { icon: Bell, label: "Notification", href: "/dashboard/notifications" },
-        { icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" },
+        ...(FLAGS.notifications ? [{ icon: Bell, label: "Notification", href: "/dashboard/notifications" }] : []),
+        ...(FLAGS.support ? [{ icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" }] : []),
     ];
 
     const standardItems = [
         { icon: Home, label: "Overview", href: "/dashboard" },
-        { icon: BarChart3, label: "My History", href: "/dashboard/analytics" },
+        ...(FLAGS.analytics ? [{ icon: BarChart3, label: "My History", href: "/dashboard/analytics" }] : []),
         { icon: User, label: "Profile", href: "/dashboard/settings" },
-        { icon: Bell, label: "Notification", href: "/dashboard/notifications" },
-        { icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" },
+        ...(FLAGS.notifications ? [{ icon: Bell, label: "Notification", href: "/dashboard/notifications" }] : []),
+        ...(FLAGS.support ? [{ icon: HelpCircle, label: "Help & Support", href: "/dashboard/support" }] : []),
     ];
 
     const menuItems = isAdmin ? adminItems : standardItems;

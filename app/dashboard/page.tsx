@@ -20,6 +20,7 @@ import { UserManagement } from "@/components/dashboard/UserManagement";
 import { FindInspirationModal } from "@/components/dashboard/PostCheckIn/FindInspirationModal";
 import { getMoodColor } from "@/lib/mood-constants";
 import { NavigationMenu } from "@/components/dashboard/NavigationMenu";
+import { FLAGS } from "@/lib/feature-flags";
 import Link from "next/link";
 
 type CheckInStep = "input" | "tags" | "actions";
@@ -360,7 +361,7 @@ export default function DashboardPage() {
                         )}
 
                         {/* Team Mood - Admin Only */}
-                        {isAdmin && (
+                        {isAdmin && FLAGS.teamMoodSection && (
                             <TeamMoodDetails
                                 data={moodAnalysis}
                                 totalMembers={currentWorkspace?.stats?.total_members || 0}
@@ -383,7 +384,7 @@ export default function DashboardPage() {
                         />
 
                         {/* Payment History - Admin Only */}
-                        {isAdmin && (
+                        {isAdmin && FLAGS.paymentHistory && (
                             <PaymentHistory
                                 subscription={currentSubscription}
                                 isLoading={isSubscriptionLoading}
@@ -391,25 +392,29 @@ export default function DashboardPage() {
                         )}
 
                         {/* User Management - Admin Only */}
-                        {isAdmin && currentWorkspace?.id && (
+                        {isAdmin && FLAGS.userManagement && currentWorkspace?.id && (
                             <UserManagement workspaceId={currentWorkspace.id} />
                         )}
                     </div>
                 )}
             </main>
 
-            <ShareResourceModal
-                isOpen={isShareModalOpen}
-                onClose={() => setIsShareModalOpen(false)}
-                moodName={latestMood?.mood_name || "Current Mood"}
-                workspaceId={currentWorkspace?.id}
-            />
+            {FLAGS.shareResource && (
+                <ShareResourceModal
+                    isOpen={isShareModalOpen}
+                    onClose={() => setIsShareModalOpen(false)}
+                    moodName={latestMood?.mood_name || "Current Mood"}
+                    workspaceId={currentWorkspace?.id}
+                />
+            )}
 
-            <FindInspirationModal
-                isOpen={isInspirationModalOpen}
-                onClose={() => setIsInspirationModalOpen(false)}
-                workspaceId={currentWorkspace?.id}
-            />
+            {FLAGS.findInspiration && (
+                <FindInspirationModal
+                    isOpen={isInspirationModalOpen}
+                    onClose={() => setIsInspirationModalOpen(false)}
+                    workspaceId={currentWorkspace?.id}
+                />
+            )}
         </div >
     );
 }

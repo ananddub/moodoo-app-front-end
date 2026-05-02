@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
+import { FLAGS } from "@/lib/feature-flags";
 
 export default function WorkspaceSettingsPage() {
     const router = useRouter();
@@ -91,9 +92,11 @@ export default function WorkspaceSettingsPage() {
                     <MenuRow icon={<Bell className="w-5 h-5 text-white/60" />} label="Notifications" />
                 </Link>
 
-                <Link href="/dashboard/support">
-                    <MenuRow icon={<LifeBuoy className="w-5 h-5 text-white/60" />} label="Help & Support" />
-                </Link>
+                {FLAGS.support && (
+                    <Link href="/dashboard/support">
+                        <MenuRow icon={<LifeBuoy className="w-5 h-5 text-white/60" />} label="Help & Support" />
+                    </Link>
+                )}
             </div>
         </div>
     );

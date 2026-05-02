@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { notFound } from "next/navigation";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { FLAGS } from "@/lib/feature-flags";
 import { workspaceService } from "@/services/workspace";
 import { moodService } from "@/services/mood";
 import { MemberResponse, MoodAnalysis } from "@/types/api";
@@ -28,6 +30,7 @@ import { Menu } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 
 export default function TeamPage() {
+    if (!FLAGS.team) notFound();
     const { currentWorkspace } = useWorkspace();
     const { user, isAdmin } = useAuth();
     const router = useRouter();

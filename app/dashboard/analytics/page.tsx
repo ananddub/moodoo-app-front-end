@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { notFound } from "next/navigation";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { moodService } from "@/services/mood";
 import { MoodResponse, MoodAnalysis } from "@/types/api";
 import { MoodChart } from "@/components/MoodChart";
 import { Loader2 } from "lucide-react";
+import { FLAGS } from "@/lib/feature-flags";
 
 import { NavigationMenu } from "@/components/dashboard/NavigationMenu";
 import { Menu } from "lucide-react";
@@ -14,6 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Logo } from "@/components/ui/logo";
 
 export default function AnalyticsPage() {
+    if (!FLAGS.analytics) notFound();
     const { currentWorkspace } = useWorkspace();
     const { isAdmin } = useAuth();
     const [activeTab, setActiveTab] = useState<"me" | "team">("me");

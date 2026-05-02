@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter, notFound } from "next/navigation";
+import { FLAGS } from "@/lib/feature-flags";
 import { Notification } from "@/types/notification";
 import { notificationService } from "@/services/notifications";
 import { NotificationItem } from "@/components/notifications/NotificationItem";
@@ -13,12 +14,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 
 export default function NotificationsPage() {
+    if (!FLAGS.notifications) notFound();
     const router = useRouter();
     const { isAdmin } = useAuth();
     const { currentWorkspace } = useWorkspace();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [filter, setFilter] = useState<"all" | "create" | "read" | "unread">(
-        isAdmin ? "create" : "all"
+        isAdmin && FLAGS.broadcastNotification ? "create" : "all"
     );
     const [isLoading, setIsLoading] = useState(true);
     const [broadcastMessage, setBroadcastMessage] = useState("");
@@ -115,7 +117,7 @@ export default function NotificationsPage() {
         );
     };
 
-    const filterTabs = isAdmin
+    const filterTabs = isAdmin && FLAGS.broadcastNotification
         ? (["create", "read", "unread"] as const)
         : (["all", "read", "unread"] as const);
 

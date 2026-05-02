@@ -2,13 +2,14 @@
 
 import { Check, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter, notFound } from "next/navigation";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { planService } from "@/services/plans";
 import { subscriptionService } from "@/services/subscriptions";
 import { PlanResponse } from "@/types/api";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { FLAGS } from "@/lib/feature-flags";
 
 // Static display metadata keyed by lowercase plan name
 const PLAN_META: Record<string, { description: string; features: string[]; popular?: boolean; priceSub?: string }> = {
@@ -36,6 +37,7 @@ function formatPrice(amountPaise?: number): string {
 type BillingCycle = "yearly" | "monthly";
 
 export default function PricingPage() {
+    if (!FLAGS.pricing) notFound();
     const router = useRouter();
     const { currentWorkspace } = useWorkspace();
     const [allPlans, setAllPlans] = useState<PlanResponse[]>([]);

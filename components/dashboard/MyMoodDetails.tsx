@@ -8,6 +8,7 @@ import { MoodResponse, MoodAnalysis } from "@/types/api";
 import { moodService } from "@/services/mood";
 import { reflectionService } from "@/services/reflections";
 import { getMoodDescription } from "@/lib/mood-constants";
+import { FLAGS } from "@/lib/feature-flags";
 
 interface MyMoodDetailsProps {
     latestMood: MoodResponse | null;
@@ -364,6 +365,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                                     </div>
 
                                     {/* Micro Reflection */}
+                                    {FLAGS.reflections && (
                                     <div className="bg-[#1E1E1E] rounded-[4px] p-5 flex flex-col gap-4">
                                         <span className="font-bold text-lg text-white">Micro Reflection</span>
 
@@ -411,6 +413,7 @@ export function MyMoodDetails({ latestMood, history, workspaceId, onShare }: MyM
                                             )}
                                         </div>
                                     </div>
+                                    )}
                                 </>
                             )}
                         </div>
