@@ -6,7 +6,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { FLAGS } from "@/lib/feature-flags";
 import { workspaceService } from "@/services/workspace";
 import { moodService } from "@/services/mood";
-import { MemberResponse, MoodAnalysis } from "@/types/api";
+import { MemberResponse, MoodAnalysis, WorkspaceResponse } from "@/types/api";
 import { TeamMoodSection } from "@/components/dashboard/TeamMoodSection";
 import { Loader2, Plus, Users, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,14 +55,15 @@ export default function TeamPage() {
     }, [currentWorkspace, isAdmin]);
 
     const loadData = async (workspaceId: string) => {
-        // ... (existing loadData logic)
         setIsLoading(true);
         try {
             const [membersRes, moodRes] = await Promise.all([
                 workspaceService.listMembers(workspaceId),
-                moodService.getTeamAnalysis(workspaceId, 7)
+                moodService.getTeamAnalysis(workspaceId, 7),
             ]);
-            if (membersRes.successfully && membersRes.data) setMembers(membersRes.data);
+            if (membersRes.successfully && membersRes.data) {
+                setMembers(membersRes.data);
+            }
             if (moodRes.successfully && moodRes.data) setTeamMood(moodRes.data);
         } catch (e) {
             console.error(e);
@@ -82,6 +83,9 @@ export default function TeamPage() {
         }
     };
 
+    const acceptedCount = members.filter((m) => m.status === "accepted").length;
+    const pendingCount = members.filter((m) => m.status === "pending").length;
+
     return (
         <div className="flex h-full flex-col bg-background text-foreground transition-colors min-h-screen">
             <NavigationMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
@@ -93,9 +97,9 @@ export default function TeamPage() {
                         <Menu className="w-6 h-6" />
                     </Button>
                 </div>
-                <div className="flex items-center justify-between mb-2 px-2">
+                <div className="flex items-center justify-between mb-2 px-4">
                     <h1 className="text-2xl font-bold">Team Members</h1>
-                    {isAdmin && (
+                    {isAdmin && (currentWorkspace?.stats?.available_seats ?? 0) > 0 && (
                         <Button size="sm" onClick={() => router.push("/invite?from=dashboard")}>
                             <Plus className="w-4 h-4 mr-2" />
                             Invite
@@ -104,14 +108,39 @@ export default function TeamPage() {
                 </div>
             </div>
 
-            <div className="space-y-6">
-                {/* Team Mood Summary Section */}
-                <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
-                    <TeamMoodSection data={teamMood} totalMembers={members.length} />
+            <div className="space-y-6 px-4">
+                {/* Status Cards */}
+                <div className="grid grid-cols-4 gap-3">
+                    <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
+                        <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Accepted</span>
+                        <span className="text-xl font-bold text-[#09D07D]">{acceptedCount}</span>
+                    </div>
+                    <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
+                        <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Pending</span>
+                        <span className="text-xl font-bold text-[#FF9533]">{pendingCount}</span>
+                    </div>
+                    <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
+                        <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Rejected</span>
+                        <span className="text-xl font-bold text-[#F04438]">{members.filter((m) => m.status === "rejected").length}</span>
+                    </div>
+                    <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
+                        <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Available</span>
+                        <span className={`text-xl font-bold ${(currentWorkspace?.stats?.available_seats ?? 0) > 0 ? "text-white" : "text-[#F04438]"}`}>
+                            {currentWorkspace?.stats?.available_seats ?? 0}
+                        </span>
+                    </div>
                 </div>
 
                 {/* Member List */}
                 <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
+                    <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                        <h2 className="font-bold text-sm text-white/80">All Members</h2>
+                        <div className="flex items-center gap-3">
+                            <span className="text-[10px] text-white/40">
+                                Total {members.length}
+                            </span>
+                        </div>
+                    </div>
                     {isLoading ? (
                         <div className="p-8 flex justify-center">
                             <Loader2 className="animate-spin text-primary" />
@@ -149,6 +178,12 @@ export default function TeamPage() {
                                                         {member.name}
                                                         {member.id === user?.id && <span className="ml-2 text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">You</span>}
                                                     </div>
+                                                    {member.status === "pending" && (
+                                                        <span className="text-[10px] bg-yellow-500/10 text-yellow-500 px-2 py-0.5 rounded-full">Pending</span>
+                                                    )}
+                                                    {member.status === "rejected" && (
+                                                        <span className="text-[10px] bg-[#F04438]/10 text-[#F04438] px-2 py-0.5 rounded-full">Rejected</span>
+                                                    )}
                                                 </div>
                                                 <div className="text-xs text-foreground/60">{member.email}</div>
                                             </div>

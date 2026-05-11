@@ -2,9 +2,7 @@
 
 import React from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { TrendingUp, Users } from "lucide-react";
 import { MoodAnalysis } from "@/types/api";
 
 interface TeamMoodSectionProps {
@@ -16,7 +14,6 @@ export function TeamMoodSection({ data, totalMembers }: TeamMoodSectionProps) {
     const hasData = data && data.total_entries && data.total_entries > 0;
 
     const participationCount = Math.min(data?.total_entries ?? 0, totalMembers);
-    const participationPercentage = totalMembers > 0 ? Math.round((participationCount / totalMembers) * 100) : 0;
 
     return (
         <div className="w-full bg-transparent overflow-hidden">
@@ -29,66 +26,26 @@ export function TeamMoodSection({ data, totalMembers }: TeamMoodSectionProps) {
                         </div>
                     </AccordionTrigger>
                     <AccordionContent className="px-6 pb-6 pt-6 bg-black/40 rounded-b-2xl border-x border-b border-white/5">
-                        {/* Header Stats */}
-                        <div className="grid grid-cols-2 gap-4 mb-6">
-                            {/* Weekly Vibe Card */}
-                            <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5">
-                                <div className="text-[10px] text-foreground/50 uppercase tracking-wider font-bold mb-2">Weekly Vibe</div>
+                        {/* Participants Card */}
+                        <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 mb-6">
+                            <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-xl bg-[#E3C804]/20 flex items-center justify-center text-[#E3C804]">
-                                        <TrendingUp className="w-5 h-5" />
+                                        <Users className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <div className="font-bold text-base text-white truncate max-w-[100px]">
-                                            {hasData ? data.mood_name : "--"}
+                                        <div className="text-[10px] text-foreground/50 uppercase tracking-wider font-bold">Participants</div>
+                                        <div className="flex items-baseline gap-1">
+                                            <span className="font-bold text-2xl text-white">{participationCount}</span>
+                                            <span className="text-white/40 text-sm">/ {totalMembers}</span>
                                         </div>
                                     </div>
                                 </div>
-                                {hasData && (
-                                    <div className="space-y-4 mt-4">
-                                        <div className="flex justify-between items-center text-sm">
-                                            <span className="text-white/60">Pleasantness</span>
-                                            <span className="font-bold text-[#E3C804]">{data.average_y?.toFixed(1) || "0.0"}</span>
-                                        </div>
-                                        <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-[#E3C804] rounded-full transition-all duration-1000"
-                                                style={{ width: `${(data.average_y || 0) * 10}%` }}
-                                            />
-                                        </div>
 
-                                        <div className="flex justify-between items-center text-sm pt-2">
-                                            <span className="text-white/60">Energy</span>
-                                            <span className="font-bold text-[#F04438]">{data.average_x?.toFixed(1) || "0.0"}</span>
-                                        </div>
-                                        <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-[#F04438] rounded-full transition-all duration-1000"
-                                                style={{ width: `${(data.average_x || 0) * 10}%` }}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Participation Card */}
-                            <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 relative overflow-hidden">
-                                <div className="absolute right-0 top-0 p-2 opacity-10">
-                                    <TrendingUp className="w-12 h-12" />
-                                </div>
-                                <div className="text-[10px] text-foreground/50 uppercase tracking-wider font-bold mb-1">Participation</div>
-                                <div className="flex items-end gap-1">
-                                    <span className="font-bold text-2xl text-white">{participationCount}</span>
-                                    <span className="text-foreground/40 text-sm mb-1">/{totalMembers}</span>
-                                </div>
-                                <div className="w-full bg-white/5 h-1 mt-2 rounded-full overflow-hidden">
-                                    <div
-                                        className="bg-[#E3C804] h-full rounded-full"
-                                        style={{ width: `${participationPercentage}%` }}
-                                    />
-                                </div>
                             </div>
                         </div>
+
+
 
                         {/* Top Tags */}
                         {hasData && data.top_tags && data.top_tags.length > 0 && (

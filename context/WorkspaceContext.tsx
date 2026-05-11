@@ -10,7 +10,7 @@ interface WorkspaceContextType {
     currentWorkspace: WorkspaceResponse | null;
     isLoading: boolean;
     refreshWorkspaces: () => Promise<void>;
-    setCurrentWorkspace: (workspace: WorkspaceResponse) => void;
+    setCurrentWorkspace: (workspace: WorkspaceResponse) => Promise<void>;
     createWorkspace: (data: CreateWorkspaceRequest) => Promise<boolean>;
 }
 
@@ -39,7 +39,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
             if (response.successfully && response.data) {
                 setWorkspaces(response.data);
                 if (!currentWorkspace && response.data.length > 0) {
-                    setCurrentWorkspace(response.data[0]);
+                    await handleSetCurrentWorkspace(response.data[0]);
                 }
             }
         } catch (error) {
@@ -58,8 +58,22 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         return false;
     };
 
+    const handleSetCurrentWorkspace = async (workspace: WorkspaceResponse) => {
+        setCurrentWorkspace(workspace);
+        if (workspace.id) {
+            try {
+                const res = await workspaceService.getWorkspace(workspace.id);
+                if (res.successfully && res.data) {
+                    setCurrentWorkspace(res.data);
+                }
+            } catch (error) {
+                console.error("Failed to fetch full workspace details", error);
+            }
+        }
+    };
+
     return (
-        <WorkspaceContext.Provider value={{ workspaces, currentWorkspace, isLoading, refreshWorkspaces, setCurrentWorkspace, createWorkspace }}>
+        <WorkspaceContext.Provider value={{ workspaces, currentWorkspace, isLoading, refreshWorkspaces, setCurrentWorkspace: handleSetCurrentWorkspace, createWorkspace }}>
             {children}
         </WorkspaceContext.Provider>
     );

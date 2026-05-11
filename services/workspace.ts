@@ -59,5 +59,7 @@ export const workspaceService = {
     async rejectInvitation(workspaceId: string): Promise<SuccessResponse> {
         const response = await api.post<SuccessResponse>(`/workspaces/${workspaceId}/invitations/reject`);
         return response.data;
-    }
+    },
+
+
 };

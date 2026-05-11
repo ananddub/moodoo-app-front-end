@@ -78,6 +78,7 @@ export interface WorkspaceStats {
     accepted_members?: number;
     rejected_members?: number;
     max_users?: number;
+    available_seats?: number;
 }
 
 export interface WorkspaceResponse {
@@ -118,7 +119,7 @@ export interface MemberResponse {
     preferred_name?: string;
     avatar_url?: string;
     role?: string;
-    status?: string;
+    status?: string; // "accepted", "pending", "rejected"
     joined_at?: string;
 }
 
