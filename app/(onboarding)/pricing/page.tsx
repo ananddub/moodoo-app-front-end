@@ -31,7 +31,7 @@ const PLAN_META: Record<string, { description: string; features: string[]; popul
 
 function formatPrice(amountPaise?: number): string {
     if (!amountPaise || amountPaise === 0) return "Free";
-    return `₹${Math.round(amountPaise / 100)}`;
+    return `₹${amountPaise.toLocaleString('en-IN')}`;
 }
 
 type BillingCycle = "yearly" | "monthly";
@@ -46,6 +46,8 @@ export default function PricingPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isActivating, setIsActivating] = useState(false);
 
+    const actualUserCount = (currentWorkspace?.stats?.accepted_members ?? 0) + (currentWorkspace?.stats?.pending_members ?? 0) || 1;
+
     useEffect(() => {
         planService.getPlans()
             .then(res => {
@@ -54,7 +56,7 @@ export default function PricingPage() {
                     setAllPlans(activePlans);
                 }
             })
-            .catch(() => {})
+            .catch(() => { })
             .finally(() => setIsLoading(false));
     }, []);
 
@@ -154,8 +156,8 @@ export default function PricingPage() {
                                             <p className="text-xs text-white/40 font-medium">{meta.description}</p>
                                         </div>
                                         <div className="text-right">
-                                            <div className="text-2xl font-black tracking-tighter">{formatPrice(plan.amount_paise)}</div>
-                                            {meta.priceSub && <div className="text-[10px] text-white/40 font-bold uppercase">{meta.priceSub}</div>}
+                                            <div className="text-2xl font-black tracking-tighter">{formatPrice((plan.amount_paise ?? 0) * actualUserCount)}</div>
+                                            <div className="text-[10px] text-white/40 font-bold uppercase">{actualUserCount} × {formatPrice(plan.amount_paise ?? 0)} {meta.priceSub ?? '/user'}</div>
                                         </div>
                                     </div>
 
@@ -184,7 +186,7 @@ export default function PricingPage() {
                 )}
 
                 <div className="fixed bottom-0 left-0 right-0 p-6 bg-linear-to-t from-[#121214] via-[#121214] to-transparent">
-                    <div className="max-w-lg mx-auto w-full">
+                    <div className="max-w-md mx-auto w-full">
                         <Button
                             onClick={async () => {
                                 if (!selectedPlan) return;
@@ -195,7 +197,7 @@ export default function PricingPage() {
                                         await subscriptionService.createSubscription({
                                             workspace_id: currentWorkspace!.id!,
                                             plan_id: selectedPlan.id!,
-                                            max_users: currentWorkspace?.stats?.max_users ?? 1,
+                                            max_users: actualUserCount,
                                         });
                                     } catch {
                                         // free plan activation failed silently — still proceed

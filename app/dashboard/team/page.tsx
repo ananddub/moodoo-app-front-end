@@ -83,8 +83,10 @@ export default function TeamPage() {
         }
     };
 
-    const acceptedCount = members.filter((m) => m.status === "accepted").length;
-    const pendingCount = members.filter((m) => m.status === "pending").length;
+    const acceptedCount = currentWorkspace?.stats?.accepted_members ?? 0;
+    const pendingCount = currentWorkspace?.stats?.pending_members ?? 0;
+    const rejectedCount = currentWorkspace?.stats?.rejected_members ?? 0;
+    const totalMembers = currentWorkspace?.stats?.total_members ?? 0;
 
     return (
         <div className="flex h-full flex-col bg-background text-foreground transition-colors min-h-screen">
@@ -116,13 +118,18 @@ export default function TeamPage() {
                         <span className="text-xl font-bold text-[#09D07D]">{acceptedCount}</span>
                     </div>
                     <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
+                        <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Total</span>
+                        <span className="text-xl font-bold text-white">{totalMembers}</span>
+                    </div>
+                    <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
                         <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Pending</span>
                         <span className="text-xl font-bold text-[#FF9533]">{pendingCount}</span>
                     </div>
                     <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
                         <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Rejected</span>
-                        <span className="text-xl font-bold text-[#F04438]">{members.filter((m) => m.status === "rejected").length}</span>
+                        <span className="text-xl font-bold text-[#F04438]">{rejectedCount}</span>
                     </div>
+
                     <div className="bg-[#1A1B1E] rounded-2xl p-4 border border-white/5 flex flex-col items-center">
                         <span className="text-[10px] text-white/40 uppercase tracking-wider mb-2">Available</span>
                         <span className={`text-xl font-bold ${(currentWorkspace?.stats?.available_seats ?? 0) > 0 ? "text-white" : "text-[#F04438]"}`}>
@@ -137,7 +144,7 @@ export default function TeamPage() {
                         <h2 className="font-bold text-sm text-white/80">All Members</h2>
                         <div className="flex items-center gap-3">
                             <span className="text-[10px] text-white/40">
-                                Total {members.length}
+                                {totalMembers} total
                             </span>
                         </div>
                     </div>

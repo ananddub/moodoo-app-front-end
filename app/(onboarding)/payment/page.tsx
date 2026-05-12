@@ -82,7 +82,7 @@ function PaymentPageContent() {
             const subRes = await subscriptionService.createSubscription({
                 workspace_id: currentWorkspace.id,
                 plan_id: Number(planId),
-                max_users: currentWorkspace.stats?.max_users ?? currentWorkspace.stats?.total_members ?? 1,
+                max_users: (currentWorkspace.stats?.accepted_members ?? 0) + (currentWorkspace.stats?.pending_members ?? 0) || 1,
             });
 
             if (!subRes.successfully || !subRes.data) {
